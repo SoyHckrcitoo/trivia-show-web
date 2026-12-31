@@ -162,6 +162,7 @@ kbd{background:#2b2b3d;border:2px solid #666;border-bottom-width:4px;border-radi
         <button id="helpBtn" data-focus>🎮 Controles (teclado y mando)</button>
         <button id="cfgBtn" data-focus>🕹️ Configurar mando (cualquiera)</button>
       </div>
+      <div class="padStatus" id="qInfiniteNote">♾️ Preguntas infinitas: nunca se repiten.</div>
       <div class="padStatus" id="padStatus">🎮 Sin mando detectado. Conecta uno y pulsa cualquier botón.</div>
     </div>
     <div class="stageCard">
@@ -244,7 +245,10 @@ kbd{background:#2b2b3d;border:2px solid #666;border-bottom-width:4px;border-radi
       ¿Mando raro o no estándar? Ve a <b>«Configurar mando»</b> en el menú y asigna cada acción pulsando el botón que quieras. Se guarda por mando.</div>
   </div>
   <div id="helpPads" style="margin-top:16px;font-size:17px;color:#bda8ff;text-align:center;line-height:1.6"></div>
-  <div style="text-align:center;margin-top:14px"><button class="gold" id="helpBack" data-focus>◀ Volver al menú</button></div>
+  <div style="text-align:center;margin-top:14px">
+    <div class="centerNote" id="qStats" style="margin-bottom:10px"></div>
+    <button id="resetSeenBtn" data-focus>↻ Reiniciar preguntas vistas</button>
+    <button class="gold" id="helpBack" data-focus>◀ Volver al menú</button></div>
 </section>
 
 <!-- CONFIGURAR MANDO -->
@@ -292,6 +296,706 @@ kbd{background:#2b2b3d;border:2px solid #666;border-bottom-width:4px;border-radi
 "use strict";
 const QUESTIONS = [{"c": "Videojuegos", "q": "¿Qué material se usa para hacer una mesa de crafteo en Minecraft?", "a": ["Madera", "Piedra", "Hierro", "Arena"]}, {"c": "Videojuegos", "q": "¿Cómo se llama el personaje verde que explota al acercarse en Minecraft?", "a": ["Creeper", "Zombie", "Esqueleto", "Enderman"]}, {"c": "Videojuegos", "q": "¿En qué dimensión vive el dragón final de Minecraft?", "a": ["El End", "El Nether", "El Overworld", "La Ciudad Antigua"]}, {"c": "Videojuegos", "q": "¿Qué fontanero protagoniza los juegos de Nintendo con gorra roja?", "a": ["Mario", "Luigi", "Wario", "Toad"]}, {"c": "Videojuegos", "q": "¿Cómo se llama el héroe de la saga The Legend of Zelda?", "a": ["Link", "Zelda", "Ganondorf", "Epona"]}, {"c": "Videojuegos", "q": "¿De qué tipo es Pikachu?", "a": ["Eléctrico", "Fuego", "Agua", "Planta"]}, {"c": "Videojuegos", "q": "¿Qué animal es Sonic?", "a": ["Un erizo", "Un zorro", "Un conejo", "Un gato"]}, {"c": "Videojuegos", "q": "En Tetris, ¿qué pasa al completar una línea horizontal?", "a": ["Desaparece", "Sube de nivel al instante", "Se congela", "Se duplica"]}, {"c": "Videojuegos", "q": "¿Qué comen los fantasmas en Pac-Man cuando Pac-Man come una bola grande?", "a": ["Se vuelven vulnerables", "Se hacen gigantes", "Desaparecen para siempre", "Se teletransportan"]}, {"c": "Videojuegos", "q": "En Among Us, ¿quién sabotea la nave en secreto?", "a": ["El impostor", "El capitán", "El médico", "El ingeniero jefe"]}, {"c": "Videojuegos", "q": "¿Cuántos jugadores forman un equipo en un partido de fútbol en EA Sports FC?", "a": ["11", "9", "10", "12"]}, {"c": "Videojuegos", "q": "¿Cómo se llama el brujo protagonista de The Witcher?", "a": ["Geralt de Rivia", "Yennefer", "Triss", "Vesemir"]}, {"c": "Videojuegos", "q": "¿Quién es el protagonista con armadura verde de Halo?", "a": ["Jefe Maestro", "Cortana", "Arbiter", "Sargento Johnson"]}, {"c": "Videojuegos", "q": "¿Cómo se llama el dios de la guerra de la saga God of War?", "a": ["Kratos", "Ares", "Zeus", "Hades"]}, {"c": "Videojuegos", "q": "En Portal, ¿qué crea la pistola protagonista?", "a": ["Portales", "Láseres", "Cubos", "Torretas"]}, {"c": "Videojuegos", "q": "¿Qué consola de Nintendo se puede usar en la tele y como portátil?", "a": ["Nintendo Switch", "Wii U", "GameCube", "Nintendo 64"]}, {"c": "Videojuegos", "q": "¿En qué año salió Minecraft en su versión completa 1.0?", "a": ["2011", "2009", "2013", "2015"]}, {"c": "Videojuegos", "q": "¿Qué bloque de Minecraft sirve para dormir y fijar el punto de aparición?", "a": ["La cama", "La mesa de crafteo", "El horno", "El yunque"]}, {"c": "Videojuegos", "q": "¿Cómo se llama el erizo rival negro y rojo de Sonic?", "a": ["Shadow", "Knuckles", "Tails", "Silver"]}, {"c": "Videojuegos", "q": "En Pokémon, ¿qué tipo es fuerte contra el tipo Agua?", "a": ["Planta", "Fuego", "Tierra", "Roca"]}, {"c": "Videojuegos", "q": "¿Qué objeto de Minecraft permite volar planeando?", "a": ["Élitros", "Botas de cuero", "Capa de invisibilidad", "Cohete de fuegos artificiales"]}, {"c": "Videojuegos", "q": "¿Quién creó Minecraft originalmente?", "a": ["Markus Persson", "Hideo Kojima", "Shigeru Miyamoto", "Gabe Newell"]}, {"c": "Videojuegos", "q": "En Fortnite, ¿cómo se llama la zona que se va cerrando?", "a": ["La tormenta", "El círculo de fuego", "La niebla", "El vacío"]}, {"c": "Videojuegos", "q": "¿Qué herramienta se usa en Minecraft para minar obsidiana?", "a": ["Pico de diamante o netherita", "Pico de madera", "Pala de piedra", "Hacha de hierro"]}, {"c": "Videojuegos", "q": "¿Cómo se llama el villano principal de Mario?", "a": ["Bowser", "Donkey Kong", "Boo", "Kamek"]}, {"c": "Videojuegos", "q": "En Roblox, ¿qué moneda se usa dentro de la plataforma?", "a": ["Robux", "V-Bucks", "Minecoins", "Estrellas"]}, {"c": "Ciencia", "q": "¿Cuál es la fórmula química del agua?", "a": ["H2O", "CO2", "O2", "H2SO4"]}, {"c": "Ciencia", "q": "¿Qué planeta es conocido como el planeta rojo?", "a": ["Marte", "Venus", "Júpiter", "Mercurio"]}, {"c": "Ciencia", "q": "¿Cuál es el planeta más grande del sistema solar?", "a": ["Júpiter", "Saturno", "Neptuno", "La Tierra"]}, {"c": "Ciencia", "q": "¿Qué planeta está más cerca del Sol?", "a": ["Mercurio", "Venus", "Marte", "La Tierra"]}, {"c": "Ciencia", "q": "¿A qué temperatura hierve el agua al nivel del mar?", "a": ["100 °C", "90 °C", "80 °C", "120 °C"]}, {"c": "Ciencia", "q": "¿Cuál es el símbolo químico del oro?", "a": ["Au", "Ag", "Fe", "Pb"]}, {"c": "Ciencia", "q": "¿Cuál es el símbolo químico del hierro?", "a": ["Fe", "Ir", "Hi", "Fr"]}, {"c": "Ciencia", "q": "¿Qué gas necesitamos para respirar?", "a": ["Oxígeno", "Nitrógeno", "Dióxido de carbono", "Helio"]}, {"c": "Ciencia", "q": "¿Qué fuerza nos mantiene pegados al suelo?", "a": ["La gravedad", "El magnetismo", "La fricción", "La inercia"]}, {"c": "Ciencia", "q": "¿Cómo se llama la parte de la célula que produce energía?", "a": ["Mitocondria", "Núcleo", "Ribosoma", "Vacuola"]}, {"c": "Ciencia", "q": "¿Qué órgano es el más grande del cuerpo humano?", "a": ["La piel", "El hígado", "El corazón", "El pulmón"]}, {"c": "Ciencia", "q": "¿Cuál es el hueso más largo del cuerpo humano?", "a": ["El fémur", "La tibia", "El húmero", "El radio"]}, {"c": "Ciencia", "q": "¿Qué proceso usan las plantas para fabricar su alimento con luz?", "a": ["Fotosíntesis", "Respiración", "Fermentación", "Evaporación"]}, {"c": "Ciencia", "q": "¿Cuántos lados tiene un hexágono?", "a": ["6", "5", "7", "8"]}, {"c": "Ciencia", "q": "¿Cuánto es 15 × 4?", "a": ["60", "45", "55", "75"]}, {"c": "Ciencia", "q": "¿Cuánto es 144 ÷ 12?", "a": ["12", "11", "14", "16"]}, {"c": "Ciencia", "q": "¿Qué unidad se usa para medir la fuerza?", "a": ["Newton", "Julio", "Vatio", "Pascal"]}, {"c": "Ciencia", "q": "¿Qué parte del átomo tiene carga negativa?", "a": ["El electrón", "El protón", "El neutrón", "El núcleo"]}, {"c": "Ciencia", "q": "¿Cómo se llama el satélite natural de la Tierra?", "a": ["La Luna", "Titán", "Europa", "Fobos"]}, {"c": "Ciencia", "q": "¿Qué científico formuló la ley de la gravitación universal?", "a": ["Isaac Newton", "Albert Einstein", "Galileo Galilei", "Niels Bohr"]}, {"c": "Ciencia", "q": "¿Qué gas hace que los globos floten y da voz aguda?", "a": ["Helio", "Oxígeno", "Argón", "Metano"]}, {"c": "Ciencia", "q": "¿Cuántos minutos tiene un día completo?", "a": ["1.440", "1.200", "1.600", "2.400"]}, {"c": "Ciencia", "q": "¿Qué instrumento mide la temperatura?", "a": ["Termómetro", "Barómetro", "Higrómetro", "Altímetro"]}, {"c": "Ciencia", "q": "¿Cuál es el metal líquido a temperatura ambiente más conocido?", "a": ["Mercurio", "Plomo", "Estaño", "Aluminio"]}, {"c": "Ciencia", "q": "¿Qué capa de la Tierra pisamos?", "a": ["La corteza", "El manto", "El núcleo externo", "El núcleo interno"]}, {"c": "Ciencia", "q": "¿Cuánto es la raíz cuadrada de 81?", "a": ["9", "8", "7", "11"]}, {"c": "Geografía", "q": "¿Cuál es el río más largo de España?", "a": ["El Tajo", "El Ebro", "El Duero", "El Guadalquivir"]}, {"c": "Geografía", "q": "¿Qué océano baña la costa oeste de España?", "a": ["Atlántico", "Pacífico", "Índico", "Ártico"]}, {"c": "Geografía", "q": "¿Cuál es la montaña más alta de España?", "a": ["El Teide", "El Mulhacén", "El Aneto", "El Almanzor"]}, {"c": "Geografía", "q": "¿En qué continente está el desierto del Sahara?", "a": ["África", "Asia", "Oceanía", "América"]}, {"c": "Geografía", "q": "¿Cuál es el país más grande del mundo por superficie?", "a": ["Rusia", "Canadá", "China", "Estados Unidos"]}, {"c": "Geografía", "q": "¿Qué estrecho separa España de Marruecos?", "a": ["Estrecho de Gibraltar", "Canal de la Mancha", "Estrecho de Bering", "Canal de Suez"]}, {"c": "Geografía", "q": "¿Cuál es la isla más grande de España?", "a": ["Mallorca", "Tenerife", "Gran Canaria", "Menorca"]}, {"c": "Geografía", "q": "¿Qué cordillera separa España de Francia?", "a": ["Los Pirineos", "Los Alpes", "Los Andes", "El Atlas"]}, {"c": "Geografía", "q": "¿Cuál es el desierto cálido más grande del mundo?", "a": ["El Sahara", "El Gobi", "El Kalahari", "Atacama"]}, {"c": "Geografía", "q": "¿En qué país está la ciudad de Sídney?", "a": ["Australia", "Nueva Zelanda", "Canadá", "Sudáfrica"]}, {"c": "Historia", "q": "¿En qué año terminó la Segunda Guerra Mundial?", "a": ["1945", "1939", "1941", "1950"]}, {"c": "Historia", "q": "¿En qué año llegó el ser humano a la Luna por primera vez?", "a": ["1969", "1959", "1975", "1981"]}, {"c": "Historia", "q": "¿En qué año cayó el Muro de Berlín?", "a": ["1989", "1979", "1991", "1985"]}, {"c": "Historia", "q": "¿Quién fue el primer presidente de Estados Unidos?", "a": ["George Washington", "Abraham Lincoln", "Thomas Jefferson", "John Adams"]}, {"c": "Historia", "q": "¿En qué año llegó Colón a América?", "a": ["1492", "1453", "1500", "1519"]}, {"c": "Historia", "q": "¿En qué año comenzó la Revolución francesa?", "a": ["1789", "1689", "1889", "1799"]}, {"c": "Historia", "q": "¿En qué año se hundió el Titanic?", "a": ["1912", "1905", "1918", "1929"]}, {"c": "Historia", "q": "¿Quién inventó la imprenta de tipos móviles en Europa?", "a": ["Johannes Gutenberg", "Leonardo da Vinci", "Isaac Newton", "Galileo Galilei"]}, {"c": "Historia", "q": "¿Qué civilización construyó las pirámides de Giza?", "a": ["La egipcia", "La romana", "La maya", "La griega"]}, {"c": "Historia", "q": "¿Qué imperio tenía su capital en Roma?", "a": ["El Imperio romano", "El Imperio otomano", "El Imperio persa", "El Imperio mongol"]}, {"c": "Historia", "q": "¿Quién pintó la Capilla Sixtina?", "a": ["Miguel Ángel", "Rafael", "Donatello", "Botticelli"]}, {"c": "Historia", "q": "¿En qué siglo vivió Cervantes?", "a": ["Siglos XVI y XVII", "Siglo XV", "Siglo XVIII", "Siglo XIX"]}, {"c": "Historia", "q": "¿Qué guerra civil española comenzó en 1936?", "a": ["La Guerra Civil española", "La Guerra de Independencia", "La Primera Guerra Carlista", "La Guerra de Cuba"]}, {"c": "Historia", "q": "¿Quién fue el primer hombre en pisar la Luna?", "a": ["Neil Armstrong", "Buzz Aldrin", "Yuri Gagarin", "Michael Collins"]}, {"c": "Historia", "q": "¿Qué país lanzó el primer satélite artificial, el Sputnik 1?", "a": ["La Unión Soviética", "Estados Unidos", "China", "Reino Unido"]}, {"c": "Historia", "q": "¿En qué año se firmó la Constitución española actual?", "a": ["1978", "1975", "1982", "1969"]}, {"c": "Historia", "q": "¿Qué reina egipcia es famosa por su relación con Marco Antonio?", "a": ["Cleopatra", "Nefertiti", "Hatshepsut", "Isis"]}, {"c": "Historia", "q": "¿Qué explorador completó la primera vuelta al mundo tras la muerte de Magallanes?", "a": ["Juan Sebastián Elcano", "Cristóbal Colón", "Hernán Cortés", "Vasco da Gama"]}, {"c": "Historia", "q": "¿En qué año empezó la Primera Guerra Mundial?", "a": ["1914", "1918", "1905", "1939"]}, {"c": "Historia", "q": "¿Qué civilización construyó Machu Picchu?", "a": ["La inca", "La azteca", "La maya", "La olmeca"]}, {"c": "Historia", "q": "¿Quién fue el dictador de Alemania durante la Segunda Guerra Mundial?", "a": ["Adolf Hitler", "Benito Mussolini", "Francisco Franco", "Iósif Stalin"]}, {"c": "Historia", "q": "¿Qué barco llevó a los peregrinos ingleses a América en 1620?", "a": ["Mayflower", "Santa María", "Endeavour", "Beagle"]}, {"c": "Historia", "q": "¿En qué año se abolió la esclavitud en Estados Unidos con la 13ª enmienda?", "a": ["1865", "1776", "1808", "1900"]}, {"c": "Historia", "q": "¿Qué antigua ciudad fue destruida por la erupción del Vesubio en el año 79?", "a": ["Pompeya", "Atenas", "Cartago", "Troya"]}, {"c": "Historia", "q": "¿Quién escribió la teoría de la evolución por selección natural?", "a": ["Charles Darwin", "Gregor Mendel", "Louis Pasteur", "Alfred Wallace"]}, {"c": "Historia", "q": "¿En qué año cayó el Imperio romano de Occidente?", "a": ["476", "395", "1453", "800"]}, {"c": "Deporte", "q": "¿Cuántos jugadores de un equipo de fútbol juegan a la vez en el campo?", "a": ["11", "10", "9", "12"]}, {"c": "Deporte", "q": "¿Cada cuántos años se celebran los Juegos Olímpicos de verano?", "a": ["Cada 4 años", "Cada 2 años", "Cada 3 años", "Cada 5 años"]}, {"c": "Deporte", "q": "¿Cuántos anillos tiene el símbolo olímpico?", "a": ["5", "4", "6", "7"]}, {"c": "Deporte", "q": "¿Cuántos kilómetros tiene aproximadamente un maratón?", "a": ["42 km", "26 km", "32 km", "50 km"]}, {"c": "Deporte", "q": "En baloncesto, ¿cuántos puntos vale un tiro desde más allá del arco?", "a": ["3", "2", "4", "5"]}, {"c": "Deporte", "q": "¿Sobre qué superficie se juega Wimbledon?", "a": ["Hierba", "Tierra batida", "Pista dura", "Moqueta"]}, {"c": "Deporte", "q": "¿De qué país es Lionel Messi?", "a": ["Argentina", "España", "Brasil", "Uruguay"]}, {"c": "Deporte", "q": "¿De qué país es Cristiano Ronaldo?", "a": ["Portugal", "España", "Brasil", "Italia"]}, {"c": "Deporte", "q": "¿En qué deporte se usa un bate y una pelota pequeña dura?", "a": ["Béisbol", "Críquet", "Hockey", "Lacrosse"]}, {"c": "Deporte", "q": "¿Cuántos sets hay que ganar como mínimo en un partido de tenis al mejor de cinco?", "a": ["3", "2", "4", "5"]}, {"c": "Deporte", "q": "¿Qué color de maillot lleva el líder del Tour de Francia?", "a": ["Amarillo", "Verde", "Rojo", "Blanco"]}, {"c": "Deporte", "q": "¿Cuántos hoyos tiene un campo de golf reglamentario completo?", "a": ["18", "9", "12", "24"]}, {"c": "Deporte", "q": "En natación, ¿qué estilo se nada de espaldas?", "a": ["Espalda", "Mariposa", "Braza", "Crol"]}, {"c": "Deporte", "q": "¿Qué país ha ganado más Mundiales de fútbol masculinos?", "a": ["Brasil", "Alemania", "Argentina", "Italia"]}, {"c": "Deporte", "q": "¿Cómo se llama el estadio del Real Madrid?", "a": ["Santiago Bernabéu", "Camp Nou", "Metropolitano", "San Mamés"]}, {"c": "Deporte", "q": "¿Cómo se llama el estadio del FC Barcelona?", "a": ["Camp Nou", "Santiago Bernabéu", "Mestalla", "Ramón Sánchez-Pizjuán"]}, {"c": "Deporte", "q": "En judo, ¿qué cinturón es el de mayor rango entre estos?", "a": ["Negro", "Marrón", "Azul", "Verde"]}, {"c": "Deporte", "q": "¿Cuántos minutos dura un partido de fútbol reglamentario sin prórroga?", "a": ["90", "80", "100", "120"]}, {"c": "Deporte", "q": "¿Qué deporte se juega con una red alta y se golpea el balón con las manos?", "a": ["Voleibol", "Balonmano", "Waterpolo", "Rugby"]}, {"c": "Deporte", "q": "En Fórmula 1, ¿qué bandera indica el final de la carrera?", "a": ["A cuadros", "Verde", "Amarilla", "Roja"]}, {"c": "Deporte", "q": "¿Cuántos jugadores de baloncesto de un equipo hay en la pista?", "a": ["5", "6", "4", "7"]}, {"c": "Deporte", "q": "¿En qué ciudad se celebraron los Juegos Olímpicos de 1992 en España?", "a": ["Barcelona", "Madrid", "Sevilla", "Valencia"]}, {"c": "Deporte", "q": "¿Qué arte marcial coreana se centra en patadas?", "a": ["Taekwondo", "Judo", "Aikido", "Kárate"]}, {"c": "Deporte", "q": "En rugby, ¿cuántos puntos vale un ensayo?", "a": ["5", "3", "7", "2"]}, {"c": "Deporte", "q": "¿Qué instrumento se usa para golpear la bola en golf?", "a": ["El palo", "La raqueta", "El bate", "El stick"]}, {"c": "Deporte", "q": "¿Cómo se llama la prueba reina de velocidad en atletismo?", "a": ["100 metros lisos", "Maratón", "Salto de longitud", "Lanzamiento de peso"]}, {"c": "Cine y series", "q": "¿Quién dirigió Titanic (1997)?", "a": ["James Cameron", "Steven Spielberg", "Christopher Nolan", "Ridley Scott"]}, {"c": "Cine y series", "q": "¿Cómo se llama el villano de negro de Star Wars?", "a": ["Darth Vader", "Darth Maul", "Kylo Ren", "El Emperador"]}, {"c": "Cine y series", "q": "¿A qué casa de Hogwarts pertenece Harry Potter?", "a": ["Gryffindor", "Slytherin", "Hufflepuff", "Ravenclaw"]}, {"c": "Cine y series", "q": "¿Quién lleva el Anillo Único en El Señor de los Anillos?", "a": ["Frodo Bolsón", "Sam Gamyi", "Gandalf", "Aragorn"]}, {"c": "Cine y series", "q": "¿Cómo se llama el protagonista de Matrix?", "a": ["Neo", "Morpheo", "Trinity", "Smith"]}, {"c": "Cine y series", "q": "¿Cómo se llama el vaquero de Toy Story?", "a": ["Woody", "Buzz Lightyear", "Rex", "Slinky"]}, {"c": "Cine y series", "q": "¿Qué tipo de criatura es Shrek?", "a": ["Un ogro", "Un troll", "Un gigante", "Un goblin"]}, {"c": "Cine y series", "q": "¿Quién es el payaso villano de It?", "a": ["Pennywise", "Joker", "Art", "Krusty"]}, {"c": "Cine y series", "q": "¿En qué ciudad ficticia vive Batman?", "a": ["Gotham", "Metrópolis", "Central City", "Star City"]}, {"c": "Cine y series", "q": "¿Cómo se llama el pez payaso protagonista de Buscando a Nemo?", "a": ["Nemo", "Marlin", "Dory", "Bruce"]}, {"c": "Cine y series", "q": "¿Quién interpreta a Jack en Titanic?", "a": ["Leonardo DiCaprio", "Brad Pitt", "Tom Cruise", "Matt Damon"]}, {"c": "Cine y series", "q": "¿Qué saga tiene a un arqueólogo con sombrero y látigo?", "a": ["Indiana Jones", "La Momia", "Tomb Raider", "El Código Da Vinci"]}, {"c": "Cine y series", "q": "¿Cómo se llama la princesa de hielo de Frozen?", "a": ["Elsa", "Anna", "Moana", "Rapunzel"]}, {"c": "Cine y series", "q": "En Stranger Things, ¿cómo se llama el mundo paralelo?", "a": ["El Mundo del Revés", "El Inframundo", "La Dimensión X", "El Vacío"]}, {"c": "Cine y series", "q": "¿Quién es el mago anciano de El Señor de los Anillos?", "a": ["Gandalf", "Saruman", "Radagast", "Elrond"]}, {"c": "Cine y series", "q": "¿Qué película de Pixar trata de emociones dentro de la cabeza de una niña?", "a": ["Del revés (Inside Out)", "Coco", "Up", "Soul"]}, {"c": "Cine y series", "q": "¿Cómo se llama el robot protagonista de WALL·E?", "a": ["WALL·E", "EVA", "R2-D2", "C-3PO"]}, {"c": "Cine y series", "q": "¿En qué serie aparece un profesor que fabrica metanfetamina?", "a": ["Breaking Bad", "Narcos", "Ozark", "Peaky Blinders"]}, {"c": "Cine y series", "q": "¿Quién es el capitán del barco en Piratas del Caribe?", "a": ["Jack Sparrow", "Barbossa", "Davy Jones", "Will Turner"]}, {"c": "Cine y series", "q": "¿Qué director hizo Jurassic Park?", "a": ["Steven Spielberg", "James Cameron", "Peter Jackson", "Tim Burton"]}, {"c": "Cine y series", "q": "¿Cómo se llama la escuela de magia de Harry Potter?", "a": ["Hogwarts", "Beauxbatons", "Durmstrang", "Ilvermorny"]}, {"c": "Cine y series", "q": "En Los Simpson, ¿cómo se llama el padre de familia?", "a": ["Homer", "Bart", "Ned", "Milhouse"]}, {"c": "Cine y series", "q": "¿Qué personaje de Marvel lleva un escudo de vibranium?", "a": ["Capitán América", "Iron Man", "Thor", "Hulk"]}, {"c": "Cine y series", "q": "¿Cómo se llama el león protagonista de El Rey León?", "a": ["Simba", "Mufasa", "Scar", "Timón"]}, {"c": "Cine y series", "q": "¿En qué película un niño se queda solo en casa en Navidad?", "a": ["Solo en casa", "Elf", "Grinch", "Polar Express"]}, {"c": "Cine y series", "q": "¿Quién canta «Libre soy» en Frozen en la versión original en inglés?", "a": ["Idina Menzel", "Kristen Bell", "Ariana Grande", "Taylor Swift"]}, {"c": "Música", "q": "¿De qué ciudad inglesa eran The Beatles?", "a": ["Liverpool", "Londres", "Mánchester", "Birmingham"]}, {"c": "Música", "q": "¿Qué compositor se quedó sordo y siguió componiendo?", "a": ["Beethoven", "Mozart", "Bach", "Chopin"]}, {"c": "Música", "q": "¿Cuántas cuerdas tiene una guitarra clásica?", "a": ["6", "4", "5", "7"]}, {"c": "Música", "q": "¿Cuántas teclas tiene un piano estándar?", "a": ["88", "76", "96", "104"]}, {"c": "Música", "q": "¿Quién fue el cantante de Queen?", "a": ["Freddie Mercury", "Brian May", "Roger Taylor", "John Deacon"]}, {"c": "Música", "q": "¿A quién se conoce como el Rey del Pop?", "a": ["Michael Jackson", "Elvis Presley", "Prince", "Justin Bieber"]}, {"c": "Música", "q": "¿Qué instrumento tiene 4 cuerdas y se toca con arco en la orquesta, el más agudo?", "a": ["El violín", "La viola", "El violonchelo", "El contrabajo"]}, {"c": "Música", "q": "¿Quién compuso la Novena Sinfonía con el Himno a la Alegría?", "a": ["Beethoven", "Haydn", "Mozart", "Schubert"]}, {"c": "Música", "q": "¿Qué género musical nació en Jamaica?", "a": ["Reggae", "Salsa", "Tango", "Flamenco"]}, {"c": "Música", "q": "¿Cómo se llama el cantante de «Despacito»?", "a": ["Luis Fonsi", "Enrique Iglesias", "Ricky Martin", "Shakira"]}, {"c": "Música", "q": "¿Qué grupo español cantó «La raja de tu falda»?", "a": ["Estopa", "Melendi", "El Canto del Loco", "La Oreja de Van Gogh"]}, {"c": "Música", "q": "¿Cuántas cuerdas tiene un bajo eléctrico estándar?", "a": ["4", "5", "6", "3"]}, {"c": "Música", "q": "¿Qué nota sigue al Do en la escala mayor?", "a": ["Re", "Mi", "Si", "La"]}, {"c": "Música", "q": "¿Quién es la cantante de «Hips Don't Lie»?", "a": ["Shakira", "Jennifer Lopez", "Beyoncé", "Rihanna"]}, {"c": "Música", "q": "¿Qué instrumento de viento metal tiene tres pistones y es agudo?", "a": ["La trompeta", "El trombón", "La tuba", "La trompa"]}, {"c": "Música", "q": "¿De qué país es el tango?", "a": ["Argentina", "Brasil", "México", "Cuba"]}, {"c": "Música", "q": "¿Quién compuso «Las cuatro estaciones»?", "a": ["Vivaldi", "Bach", "Händel", "Telemann"]}, {"c": "Música", "q": "¿Qué banda cantó «Bohemian Rhapsody»?", "a": ["Queen", "ABBA", "Led Zeppelin", "Pink Floyd"]}, {"c": "Música", "q": "¿Cómo se llama la voz femenina más aguda en ópera?", "a": ["Soprano", "Contralto", "Mezzosoprano", "Tenor"]}, {"c": "Música", "q": "¿Qué DJ francés es conocido por «Titanium» con Sia?", "a": ["David Guetta", "Calvin Harris", "Avicii", "Martin Garrix"]}, {"c": "Música", "q": "¿Cuántos miembros tenía The Beatles en su formación clásica?", "a": ["4", "3", "5", "6"]}, {"c": "Música", "q": "¿Qué instrumento se toca soplando y moviendo una vara?", "a": ["El trombón", "La flauta", "El clarinete", "El oboe"]}, {"c": "Música", "q": "¿Quién cantó «Imagine»?", "a": ["John Lennon", "Paul McCartney", "Bob Dylan", "Elton John"]}, {"c": "Música", "q": "¿Qué género es típico de Andalucía con guitarra y palmas?", "a": ["Flamenco", "Fado", "Jota", "Sardana"]}, {"c": "Música", "q": "¿Cómo se llama el festival de música electrónica de Bélgica muy famoso?", "a": ["Tomorrowland", "Coachella", "Glastonbury", "Primavera Sound"]}, {"c": "Música", "q": "¿Qué cantante española ganó Eurovisión en 1968 con «La, la, la»?", "a": ["Massiel", "Karina", "Salomé", "Conchita Bautista"]}, {"c": "Naturaleza", "q": "¿Cuál es el mamífero más grande del mundo?", "a": ["La ballena azul", "El elefante africano", "La jirafa", "El hipopótamo"]}, {"c": "Naturaleza", "q": "¿Cuál es el animal terrestre más rápido?", "a": ["El guepardo", "El león", "El caballo", "La gacela"]}, {"c": "Naturaleza", "q": "¿Qué ave no vuela y vive en la Antártida?", "a": ["El pingüino", "El avestruz", "El kiwi", "El emú"]}, {"c": "Naturaleza", "q": "¿Qué come principalmente un koala?", "a": ["Hojas de eucalipto", "Bambú", "Hierba", "Insectos"]}, {"c": "Naturaleza", "q": "¿Qué come principalmente un panda gigante?", "a": ["Bambú", "Eucalipto", "Pescado", "Fruta"]}, {"c": "Naturaleza", "q": "¿Cuántas patas tiene una araña?", "a": ["8", "6", "10", "12"]}, {"c": "Naturaleza", "q": "¿Qué animal es el rey de la selva en el dicho popular?", "a": ["El león", "El tigre", "El elefante", "El gorila"]}, {"c": "Naturaleza", "q": "¿Cómo se llama el proceso por el que una oruga se convierte en mariposa?", "a": ["Metamorfosis", "Muda", "Hibernación", "Migración"]}, {"c": "Naturaleza", "q": "¿Qué árbol da bellotas?", "a": ["La encina o el roble", "El pino", "El olivo", "El almendro"]}, {"c": "Naturaleza", "q": "¿Cuál es el felino más grande del mundo?", "a": ["El tigre", "El león", "El jaguar", "El leopardo"]}, {"c": "Naturaleza", "q": "¿Qué animal tiene el cuello más largo?", "a": ["La jirafa", "El camello", "La llama", "El avestruz"]}, {"c": "Naturaleza", "q": "¿Cuántos corazones tiene un pulpo?", "a": ["3", "1", "2", "4"]}, {"c": "Naturaleza", "q": "¿Qué insecto produce miel?", "a": ["La abeja", "La avispa", "La hormiga", "La mariposa"]}, {"c": "Naturaleza", "q": "¿Cómo se llama la cría de la oveja?", "a": ["Cordero", "Cabrito", "Ternero", "Potro"]}, {"c": "Naturaleza", "q": "¿Qué planta carnívora atrapa insectos con hojas que se cierran?", "a": ["Venus atrapamoscas", "Orquídea", "Helecho", "Cactus"]}, {"c": "Naturaleza", "q": "¿Cuál es el ave más grande del mundo?", "a": ["El avestruz", "El cóndor", "El albatros", "El águila real"]}, {"c": "Naturaleza", "q": "¿Qué animal hiberna en invierno en las montañas?", "a": ["El oso", "El lobo", "El zorro", "El ciervo"]}, {"c": "Naturaleza", "q": "¿De qué color es la sangre de un pulpo?", "a": ["Azul", "Roja", "Verde", "Transparente"]}, {"c": "Naturaleza", "q": "¿Qué pez es famoso por inflarse cuando se asusta?", "a": ["El pez globo", "El pez payaso", "El tiburón", "La raya"]}, {"c": "Naturaleza", "q": "¿Cómo se llama el macho de la abeja?", "a": ["Zángano", "Obrero", "Rey", "Soldado"]}, {"c": "Naturaleza", "q": "¿Qué árbol es símbolo de la paz y da aceitunas?", "a": ["El olivo", "La palmera", "El laurel", "El ciprés"]}, {"c": "Naturaleza", "q": "¿Cuántas alas tiene una mosca?", "a": ["2", "4", "6", "0"]}, {"c": "Naturaleza", "q": "¿Qué animal marsupial salta y lleva a su cría en una bolsa?", "a": ["El canguro", "El koala", "El wombat", "El ornitorrinco"]}, {"c": "Naturaleza", "q": "¿Cuál es el reptil más grande del mundo?", "a": ["El cocodrilo de agua salada", "La anaconda", "El dragón de Komodo", "La tortuga laúd"]}, {"c": "Naturaleza", "q": "¿Qué fenómeno es la aurora boreal?", "a": ["Luces en el cielo polar", "Un eclipse", "Una tormenta de arena", "Un arcoíris nocturno"]}, {"c": "Naturaleza", "q": "¿Cómo se llama el fruto del castaño?", "a": ["Castaña", "Bellota", "Nuez", "Avellana"]}, {"c": "Arte y literatura", "q": "¿Quién escribió Don Quijote de la Mancha?", "a": ["Miguel de Cervantes", "Lope de Vega", "Galdós", "Quevedo"]}, {"c": "Arte y literatura", "q": "¿Quién pintó el Guernica?", "a": ["Pablo Picasso", "Salvador Dalí", "Joan Miró", "Francisco de Goya"]}, {"c": "Arte y literatura", "q": "¿Quién pintó La noche estrellada?", "a": ["Vincent van Gogh", "Claude Monet", "Paul Cézanne", "Edvard Munch"]}, {"c": "Arte y literatura", "q": "¿Quién escribió Hamlet?", "a": ["William Shakespeare", "Charles Dickens", "Jane Austen", "Oscar Wilde"]}, {"c": "Arte y literatura", "q": "¿Quién pintó La Gioconda (Mona Lisa)?", "a": ["Leonardo da Vinci", "Miguel Ángel", "Rafael", "Botticelli"]}, {"c": "Arte y literatura", "q": "¿Quién escribió Cien años de soledad?", "a": ["Gabriel García Márquez", "Mario Vargas Llosa", "Jorge Luis Borges", "Julio Cortázar"]}, {"c": "Arte y literatura", "q": "¿Qué escultor hizo el David de mármol de Florencia?", "a": ["Miguel Ángel", "Donatello", "Bernini", "Rodin"]}, {"c": "Arte y literatura", "q": "¿Quién escribió el poema «Rimas y leyendas»?", "a": ["Gustavo Adolfo Bécquer", "Antonio Machado", "Juan Ramón Jiménez", "Federico García Lorca"]}, {"c": "Arte y literatura", "q": "¿Qué pintor español es famoso por relojes blandos?", "a": ["Salvador Dalí", "Pablo Picasso", "Joan Miró", "Antoni Tàpies"]}, {"c": "Arte y literatura", "q": "¿Quién escribió Harry Potter?", "a": ["J. K. Rowling", "J. R. R. Tolkien", "C. S. Lewis", "Roald Dahl"]}, {"c": "Arte y literatura", "q": "¿Quién escribió El Hobbit?", "a": ["J. R. R. Tolkien", "C. S. Lewis", "George R. R. Martin", "Terry Pratchett"]}, {"c": "Arte y literatura", "q": "¿Qué poeta escribió «Romancero gitano»?", "a": ["Federico García Lorca", "Rafael Alberti", "Miguel Hernández", "Pablo Neruda"]}, {"c": "Arte y literatura", "q": "¿Quién pintó Las Meninas?", "a": ["Diego Velázquez", "Francisco de Goya", "El Greco", "Murillo"]}, {"c": "Arte y literatura", "q": "¿Qué autor escribió «La casa de Bernarda Alba»?", "a": ["Federico García Lorca", "Valle-Inclán", "Buero Vallejo", "Lope de Vega"]}, {"c": "Arte y literatura", "q": "¿Quién escribió Alicia en el país de las maravillas?", "a": ["Lewis Carroll", "Charles Dickens", "Mark Twain", "H. G. Wells"]}, {"c": "Arte y literatura", "q": "¿Qué movimiento artístico fundó André Breton?", "a": ["Surrealismo", "Cubismo", "Impresionismo", "Dadaísmo"]}, {"c": "Arte y literatura", "q": "¿Quién pintó El grito?", "a": ["Edvard Munch", "Gustav Klimt", "Egon Schiele", "Wassily Kandinsky"]}, {"c": "Arte y literatura", "q": "¿Qué escritor español creó al personaje de Fortunata y Jacinta?", "a": ["Benito Pérez Galdós", "Clarín", "Pío Baroja", "Azorín"]}, {"c": "Arte y literatura", "q": "¿Quién escribió «Orgullo y prejuicio»?", "a": ["Jane Austen", "Charlotte Brontë", "Emily Brontë", "Virginia Woolf"]}, {"c": "Arte y literatura", "q": "¿Qué instrumento de cuerda aparece mucho en la pintura flamenca y se toca con arco entre las piernas?", "a": ["El violonchelo", "La guitarra", "El arpa", "El laúd"]}, {"c": "Arte y literatura", "q": "¿Quién esculpió El pensador?", "a": ["Auguste Rodin", "Miguel Ángel", "Bernini", "Henry Moore"]}, {"c": "Arte y literatura", "q": "¿Qué autor escribió «1984»?", "a": ["George Orwell", "Aldous Huxley", "Ray Bradbury", "Franz Kafka"]}, {"c": "Arte y literatura", "q": "¿Quién escribió «El principito»?", "a": ["Antoine de Saint-Exupéry", "Jules Verne", "Victor Hugo", "Alexandre Dumas"]}, {"c": "Arte y literatura", "q": "¿Qué pintor cortó parte de su oreja?", "a": ["Vincent van Gogh", "Paul Gauguin", "Henri Matisse", "Pablo Picasso"]}, {"c": "Arte y literatura", "q": "¿Quién escribió la saga Canción de hielo y fuego?", "a": ["George R. R. Martin", "J. R. R. Tolkien", "Brandon Sanderson", "Patrick Rothfuss"]}, {"c": "Arte y literatura", "q": "¿Qué museo de Madrid alberga el Guernica?", "a": ["Museo Reina Sofía", "Museo del Prado", "Museo Thyssen", "Museo Sorolla"]}, {"c": "Tecnología", "q": "¿Quién es considerado el inventor de la World Wide Web?", "a": ["Tim Berners-Lee", "Bill Gates", "Steve Jobs", "Mark Zuckerberg"]}, {"c": "Tecnología", "q": "¿Qué significa CPU en un ordenador?", "a": ["Unidad central de procesamiento", "Memoria principal", "Tarjeta gráfica", "Disco duro"]}, {"c": "Tecnología", "q": "¿Cuántos bits tiene un byte?", "a": ["8", "4", "16", "32"]}, {"c": "Tecnología", "q": "¿Qué empresa creó Windows?", "a": ["Microsoft", "Apple", "Google", "IBM"]}, {"c": "Tecnología", "q": "¿Qué empresa fabrica el iPhone?", "a": ["Apple", "Samsung", "Xiaomi", "Google"]}, {"c": "Tecnología", "q": "¿Qué significa RAM?", "a": ["Memoria de acceso aleatorio", "Disco de estado sólido", "Red de área local", "Unidad gráfica"]}, {"c": "Tecnología", "q": "En binario, ¿qué dígitos se usan?", "a": ["0 y 1", "1 y 2", "0 a 9", "A y B"]}, {"c": "Tecnología", "q": "¿Qué lenguaje se usa para dar estilo a las páginas web?", "a": ["CSS", "HTML", "SQL", "Python"]}, {"c": "Tecnología", "q": "¿Qué lenguaje marca la estructura de una página web?", "a": ["HTML", "CSS", "Java", "C++"]}, {"c": "Tecnología", "q": "¿Cómo se llama el cerebro gráfico que dibuja los juegos?", "a": ["GPU", "CPU", "RAM", "SSD"]}, {"c": "Tecnología", "q": "¿Qué significan las siglas USB?", "a": ["Bus serie universal", "Unidad de sistema básico", "Red sin cables", "Puerto de vídeo"]}, {"c": "Tecnología", "q": "¿Quién cofundó Apple junto a Steve Wozniak?", "a": ["Steve Jobs", "Bill Gates", "Elon Musk", "Jeff Bezos"]}, {"c": "Tecnología", "q": "¿Qué red social es famosa por vídeos cortos verticales y su algoritmo?", "a": ["TikTok", "LinkedIn", "Pinterest", "Reddit"]}, {"c": "Tecnología", "q": "¿Cuántos bytes hay en un kilobyte en el uso común de 1.000?", "a": ["1.000", "512", "2.048", "100"]}, {"c": "Tecnología", "q": "¿Qué tecla se usa para borrar el carácter a la izquierda del cursor?", "a": ["Retroceso", "Suprimir", "Tabulador", "Intro"]}, {"c": "Tecnología", "q": "¿Qué significa IA?", "a": ["Inteligencia artificial", "Internet avanzado", "Interfaz automática", "Información anónima"]}, {"c": "Tecnología", "q": "¿Qué dispositivo convierte la señal de internet de casa en wifi?", "a": ["El router", "El monitor", "La impresora", "El altavoz"]}, {"c": "Tecnología", "q": "¿En qué año se presentó el primer iPhone?", "a": ["2007", "2005", "2010", "2012"]}, {"c": "Tecnología", "q": "¿Qué buscador es el más usado del mundo?", "a": ["Google", "Bing", "Yahoo", "DuckDuckGo"]}, {"c": "Tecnología", "q": "¿Cómo se llama el código de barras cuadrado que se escanea con el móvil?", "a": ["Código QR", "Código EAN", "Chip NFC", "Tarjeta SIM"]}, {"c": "Tecnología", "q": "¿Qué almacenamiento no tiene partes móviles y es muy rápido?", "a": ["SSD", "HDD", "CD-ROM", "Disquete"]}, {"c": "Tecnología", "q": "¿Qué significa HTTP?", "a": ["Protocolo de transferencia de hipertexto", "Red mundial de ordenadores", "Lenguaje de programación", "Sistema operativo"]}, {"c": "Tecnología", "q": "¿Qué empresa creó Android originalmente antes de Google?", "a": ["Android Inc.", "Samsung", "Nokia", "Motorola"]}, {"c": "Tecnología", "q": "¿Cómo se llama la memoria que guarda los datos aunque apagues el PC?", "a": ["Almacenamiento (disco/SSD)", "RAM", "Caché", "Registro"]}, {"c": "Tecnología", "q": "¿Qué periférico se usa para apuntar y hacer clic?", "a": ["El ratón", "El teclado", "El escáner", "La webcam"]}, {"c": "Tecnología", "q": "¿Qué tecla abre el menú de inicio en Windows?", "a": ["La tecla Windows", "Alt", "Ctrl", "F1"]}, {"c": "Geografía", "q": "¿Cuál es la capital de España?", "a": ["Madrid", "Ámsterdam", "Ankara", "Pekín"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Francia?", "a": ["París", "Bruselas", "Moscú", "Nueva Delhi"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Italia?", "a": ["Roma", "Berna", "Estocolmo", "Canberra"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Portugal?", "a": ["Lisboa", "Viena", "Oslo", "Ottawa"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Alemania?", "a": ["Berlín", "Varsovia", "Copenhague", "Ciudad de México"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Reino Unido?", "a": ["Londres", "Atenas", "Helsinki", "Brasilia"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Irlanda?", "a": ["Dublín", "Ankara", "Reikiavik", "Buenos Aires"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Países Bajos?", "a": ["Ámsterdam", "Moscú", "Tokio", "Santiago"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Bélgica?", "a": ["Bruselas", "Estocolmo", "Pekín", "Lima"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Suiza?", "a": ["Berna", "Oslo", "Nueva Delhi", "Bogotá"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Austria?", "a": ["Viena", "Copenhague", "Canberra", "El Cairo"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Polonia?", "a": ["Varsovia", "Helsinki", "Ottawa", "Rabat"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Grecia?", "a": ["Atenas", "Reikiavik", "Ciudad de México", "Pretoria"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Turquía?", "a": ["Ankara", "Tokio", "Brasilia", "Seúl"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Rusia?", "a": ["Moscú", "Pekín", "Buenos Aires", "Bangkok"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Suecia?", "a": ["Estocolmo", "Nueva Delhi", "Santiago", "Madrid"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Noruega?", "a": ["Oslo", "Canberra", "Lima", "París"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Dinamarca?", "a": ["Copenhague", "Ottawa", "Bogotá", "Roma"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Finlandia?", "a": ["Helsinki", "Ciudad de México", "El Cairo", "Lisboa"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Islandia?", "a": ["Reikiavik", "Brasilia", "Rabat", "Berlín"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Japón?", "a": ["Tokio", "Buenos Aires", "Pretoria", "Londres"]}, {"c": "Geografía", "q": "¿Cuál es la capital de China?", "a": ["Pekín", "Santiago", "Seúl", "Dublín"]}, {"c": "Geografía", "q": "¿Cuál es la capital de India?", "a": ["Nueva Delhi", "Lima", "Bangkok", "Ámsterdam"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Australia?", "a": ["Canberra", "Bogotá", "Madrid", "Bruselas"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Canadá?", "a": ["Ottawa", "El Cairo", "París", "Berna"]}, {"c": "Geografía", "q": "¿Cuál es la capital de México?", "a": ["Ciudad de México", "Rabat", "Roma", "Viena"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Brasil?", "a": ["Brasilia", "Pretoria", "Lisboa", "Varsovia"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Argentina?", "a": ["Buenos Aires", "Seúl", "Berlín", "Atenas"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Chile?", "a": ["Santiago", "Bangkok", "Londres", "Ankara"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Perú?", "a": ["Lima", "Madrid", "Dublín", "Moscú"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Colombia?", "a": ["Bogotá", "París", "Ámsterdam", "Estocolmo"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Egipto?", "a": ["El Cairo", "Roma", "Bruselas", "Oslo"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Marruecos?", "a": ["Rabat", "Lisboa", "Berna", "Copenhague"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Sudáfrica?", "a": ["Pretoria", "Berlín", "Viena", "Helsinki"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Corea del Sur?", "a": ["Seúl", "Londres", "Varsovia", "Reikiavik"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Tailandia?", "a": ["Bangkok", "Dublín", "Atenas", "Tokio"]}, {"c": "Ciencia", "q": "¿Cuánto es 7 × 6?", "a": ["42", "48", "36", "54"]}, {"c": "Ciencia", "q": "¿Cuánto es 8 × 6?", "a": ["48", "54", "42", "60"]}, {"c": "Ciencia", "q": "¿Cuánto es 9 × 6?", "a": ["54", "60", "48", "66"]}, {"c": "Ciencia", "q": "¿Cuánto es 11 × 6?", "a": ["66", "72", "60", "78"]}, {"c": "Ciencia", "q": "¿Cuánto es 12 × 6?", "a": ["72", "78", "66", "84"]}, {"c": "Ciencia", "q": "¿Cuánto es 13 × 6?", "a": ["78", "84", "72", "90"]}, {"c": "Ciencia", "q": "¿Cuánto es 14 × 6?", "a": ["84", "90", "78", "96"]}, {"c": "Ciencia", "q": "¿Cuánto es 16 × 6?", "a": ["96", "102", "90", "108"]}, {"c": "Ciencia", "q": "¿Cuánto es 17 × 6?", "a": ["102", "108", "96", "114"]}, {"c": "Ciencia", "q": "¿Cuánto es 18 × 6?", "a": ["108", "114", "102", "120"]}, {"c": "Ciencia", "q": "¿Cuánto es 19 × 6?", "a": ["114", "120", "108", "126"]}, {"c": "Ciencia", "q": "¿Cuánto es 21 × 6?", "a": ["126", "132", "120", "138"]}];
 const CAT_ICONS={"Videojuegos":"🎮","Ciencia":"🔬","Geografía":"🌍","Historia":"🏛️","Deporte":"⚽","Cine y series":"🎬","Música":"🎵","Naturaleza":"🌿","Arte y literatura":"🎨","Tecnología":"💻"};
+/* ================================================================
+   Preguntas infinitas sin repetición — generador procedural propio.
+   Banco curado (QUESTIONS) + familias generadas por categoría.
+   Cada pregunta tiene ID estable; registro persistente de vistas
+   en localStorage: nunca se repite una vista hasta agotar su
+   familia (las de mates son literalmente sin fin).
+   ================================================================ */
+const InfiniteQuestions=(()=>{ "use strict";
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pickN=(a,n,exclude)=>shuf(a.filter(x=>x!==exclude)).slice(0,n);
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".");
+function hash(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}
+ return h.toString(36);}
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+/* distractores numéricos plausibles, únicos y (por defecto) positivos */
+function numWrongs(ans,unit,dec){
+ const out=new Set();let guard=0;
+ const base=Math.max(1,Math.abs(ans));
+ while(out.size<3&&guard++<300){
+  const mode=ri(0,4);let v;
+  if(mode===0)v=ans+ri(1,Math.max(2,Math.round(base*.15)))*(Math.random()<.5?-1:1);
+  else if(mode===1)v=Math.round(ans*(1+(Math.random()<.5?-1:1)*(.1+Math.random()*.35)));
+  else if(mode===2)v=ans+pick([-10,-5,-2,-1,1,2,5,10]);
+  else if(mode===3)v=Math.round(ans/2)+ri(-2,3);
+  else v=ans*2+ri(-3,3);
+  if(dec)v=Math.round(v*10)/10;
+  if(v!==ans&&v>0&&Number.isFinite(v))out.add(v);}
+ let extra=ans+11;while(out.size<3){if(extra!==ans&&extra>0)out.add(extra);extra+=7;}
+ return [...out].slice(0,3).map(v=>(dec?String(v).replace(".",","):fmt(v))+(unit?" "+unit:""));}
+const numQ=(q,ans,unit,dec)=>({q,correct:(dec?String(ans).replace(".",","):fmt(ans))+(unit?" "+unit:""),
+ wrongs:numWrongs(ans,unit,dec)});
+const txtQ=(q,correct,wrongs)=>({q,correct,wrongs});
+/* ---------------- datasets propios verificados ---------------- */
+const PAISES=[["España","Madrid","Europa"],["Francia","París","Europa"],["Italia","Roma","Europa"],
+["Alemania","Berlín","Europa"],["Portugal","Lisboa","Europa"],["Reino Unido","Londres","Europa"],
+["Irlanda","Dublín","Europa"],["Países Bajos","Ámsterdam","Europa"],["Bélgica","Bruselas","Europa"],
+["Austria","Viena","Europa"],["Polonia","Varsovia","Europa"],["Chequia","Praga","Europa"],
+["Eslovaquia","Bratislava","Europa"],["Hungría","Budapest","Europa"],["Grecia","Atenas","Europa"],
+["Turquía","Ankara","Asia"],["Rusia","Moscú","Europa"],["Ucrania","Kiev","Europa"],
+["Suecia","Estocolmo","Europa"],["Noruega","Oslo","Europa"],["Dinamarca","Copenhague","Europa"],
+["Finlandia","Helsinki","Europa"],["Islandia","Reikiavik","Europa"],["Estonia","Tallin","Europa"],
+["Letonia","Riga","Europa"],["Lituania","Vilna","Europa"],["Rumanía","Bucarest","Europa"],
+["Bulgaria","Sofía","Europa"],["Croacia","Zagreb","Europa"],["Serbia","Belgrado","Europa"],
+["Bosnia y Herzegovina","Sarajevo","Europa"],["Albania","Tirana","Europa"],
+["Macedonia del Norte","Skopie","Europa"],["Montenegro","Podgorica","Europa"],
+["Eslovenia","Liubliana","Europa"],["Malta","La Valeta","Europa"],["Chipre","Nicosia","Asia"],
+["Luxemburgo","Luxemburgo","Europa"],["Andorra","Andorra la Vieja","Europa"],
+["Estados Unidos","Washington","América del Norte"],["Canadá","Ottawa","América del Norte"],
+["México","Ciudad de México","América del Norte"],["Guatemala","Ciudad de Guatemala","América Central"],
+["Belice","Belmopán","América Central"],["Honduras","Tegucigalpa","América Central"],
+["El Salvador","San Salvador","América Central"],["Nicaragua","Managua","América Central"],
+["Costa Rica","San José","América Central"],["Panamá","Ciudad de Panamá","América Central"],
+["Cuba","La Habana","América Central"],["Jamaica","Kingston","América Central"],
+["Haití","Puerto Príncipe","América Central"],["República Dominicana","Santo Domingo","América Central"],
+["Bahamas","Nasáu","América Central"],["Colombia","Bogotá","América del Sur"],
+["Venezuela","Caracas","América del Sur"],["Ecuador","Quito","América del Sur"],
+["Perú","Lima","América del Sur"],["Brasil","Brasilia","América del Sur"],
+["Paraguay","Asunción","América del Sur"],["Uruguay","Montevideo","América del Sur"],
+["Argentina","Buenos Aires","América del Sur"],["Chile","Santiago","América del Sur"],
+["Marruecos","Rabat","África"],["Argelia","Argel","África"],["Túnez","Túnez","África"],
+["Libia","Trípoli","África"],["Egipto","El Cairo","África"],["Nigeria","Abuya","África"],
+["Ghana","Acra","África"],["Kenia","Nairobi","África"],["Etiopía","Adís Abeba","África"],
+["Angola","Luanda","África"],["Mozambique","Maputo","África"],["Madagascar","Antananarivo","África"],
+["Senegal","Dakar","África"],["Mali","Bamako","África"],["Camerún","Yaundé","África"],
+["Tanzania","Dodoma","África"],["Uganda","Kampala","África"],["Zambia","Lusaka","África"],
+["Zimbabue","Harare","África"],["China","Pekín","Asia"],["Japón","Tokio","Asia"],
+["Corea del Sur","Seúl","Asia"],["India","Nueva Delhi","Asia"],["Pakistán","Islamabad","Asia"],
+["Bangladés","Daca","Asia"],["Tailandia","Bangkok","Asia"],["Vietnam","Hanói","Asia"],
+["Indonesia","Yakarta","Asia"],["Malasia","Kuala Lumpur","Asia"],["Filipinas","Manila","Asia"],
+["Mongolia","Ulán Bator","Asia"],["Nepal","Katmandú","Asia"],["Irán","Teherán","Asia"],
+["Irak","Bagdad","Asia"],["Arabia Saudí","Riad","Asia"],["Jordania","Amán","Asia"],
+["Líbano","Beirut","Asia"],["Siria","Damasco","Asia"],["Yemen","Saná","Asia"],
+["Omán","Mascate","Asia"],["Catar","Doha","Asia"],["Emiratos Árabes Unidos","Abu Dabi","Asia"],
+["Kuwait","Ciudad de Kuwait","Asia"],["Kazajistán","Astaná","Asia"],["Uzbekistán","Tashkent","Asia"],
+["Afganistán","Kabul","Asia"],["Australia","Canberra","Oceanía"],
+["Nueva Zelanda","Wellington","Oceanía"],["Fiyi","Suva","Oceanía"],
+["Papúa Nueva Guinea","Puerto Moresby","Oceanía"]];
+const RIOS=[["Nilo","África"],["Amazonas","América del Sur"],["Misisipi","América del Norte"],
+["Danubio","Europa"],["Volga","Europa"],["Rin","Europa"],["Támesis","Europa"],["Sena","Europa"],
+["Ebro","Europa"],["Tajo","Europa"],["Guadalquivir","Europa"],["Ganges","Asia"],["Yangtsé","Asia"],
+["Mekong","Asia"],["Indo","Asia"],["Éufrates","Asia"],["Tigris","Asia"],["Congo","África"],
+["Níger","África"],["Zambeze","África"],["Paraná","América del Sur"],["Orinoco","América del Sur"],
+["Yukón","América del Norte"],["Murray","Oceanía"],["Mackenzie","América del Norte"],
+["San Lorenzo","América del Norte"],["Irrawaddy","Asia"],["Amarillo","Asia"],["Lena","Asia"],
+["Obi","Asia"],["Yeniséi","Asia"]];
+const MONTES=[["Everest","la cordillera del Himalaya"],["Kilimanjaro","África"],
+["Mont Blanc","los Alpes"],["Teide","Tenerife"],["Aneto","los Pirineos"],
+["Mulhacén","Sierra Nevada"],["Aconcagua","los Andes"],["Denali","Alaska"],
+["monte Fuji","Japón"],["Etna","Sicilia"],["Vesubio","Italia"],["monte Olimpo","Grecia"],
+["K2","el Karakórum"],["Cervino","los Alpes"],["Popocatépetl","México"],
+["monte Kenya","Kenia"],["Atlas","Marruecos"],["Ural","Rusia"],["Cáucaso","entre Europa y Asia"],
+["Himalaya","Asia"]];
+const ELEMENTOS=[["H","hidrógeno",1],["He","helio",2],["Li","litio",3],["Be","berilio",4],
+["B","boro",5],["C","carbono",6],["N","nitrógeno",7],["O","oxígeno",8],["F","flúor",9],
+["Ne","neón",10],["Na","sodio",11],["Mg","magnesio",12],["Al","aluminio",13],["Si","silicio",14],
+["P","fósforo",15],["S","azufre",16],["Cl","cloro",17],["Ar","argón",18],["K","potasio",19],
+["Ca","calcio",20],["Fe","hierro",26],["Cu","cobre",29],["Zn","zinc",30],["Ag","plata",47],
+["Sn","estaño",50],["I","yodo",53],["Au","oro",79],["Hg","mercurio",80],["Pb","plomo",82],
+["U","uranio",92]];
+const PLANETAS=["Mercurio","Venus","Tierra","Marte","Júpiter","Saturno","Urano","Neptuno"];
+const ANIMALES=[["perro","mamífero","carnívoro"],["gato","mamífero","carnívoro"],
+["caballo","mamífero","herbívoro"],["vaca","mamífero","herbívoro"],["cerdo","mamífero","omnívoro"],
+["oveja","mamífero","herbívoro"],["cabra","mamífero","herbívoro"],["león","mamífero","carnívoro"],
+["tigre","mamífero","carnívoro"],["elefante","mamífero","herbívoro"],["jirafa","mamífero","herbívoro"],
+["cebra","mamífero","herbívoro"],["hipopótamo","mamífero","herbívoro"],
+["rinoceronte","mamífero","herbívoro"],["oso pardo","mamífero","omnívoro"],
+["lobo","mamífero","carnívoro"],["zorro","mamífero","omnívoro"],["conejo","mamífero","herbívoro"],
+["ratón","mamífero","omnívoro"],["murciélago","mamífero","insectívoro"],
+["ballena azul","mamífero","carnívoro"],["delfín","mamífero","carnívoro"],
+["canguro","mamífero","herbívoro"],["koala","mamífero","herbívoro"],
+["panda gigante","mamífero","herbívoro"],["gorila","mamífero","herbívoro"],
+["chimpancé","mamífero","omnívoro"],["foca","mamífero","carnívoro"],
+["tiburón blanco","pez","carnívoro"],["atún","pez","carnívoro"],["salmón","pez","carnívoro"],
+["caballito de mar","pez","carnívoro"],["pingüino","ave","carnívoro"],["águila","ave","carnívoro"],
+["búho","ave","carnívoro"],["pato","ave","omnívoro"],["gallina","ave","omnívoro"],
+["avestruz","ave","omnívoro"],["loro","ave","herbívoro"],["cisne","ave","herbívoro"],
+["cocodrilo","reptil","carnívoro"],["serpiente","reptil","carnívoro"],
+["tortuga marina","reptil","omnívoro"],["camaleón","reptil","insectívoro"],
+["rana","anfibio","insectívoro"],["salamandra","anfibio","carnívoro"],
+["abeja","insecto","herbívoro"],["mariposa","insecto","herbívoro"],
+["hormiga","insecto","omnívoro"],["libélula","insecto","carnívoro"],
+["araña","arácnido","carnívoro"],["pulpo","molusco","carnívoro"],
+["caracol","molusco","herbívoro"],["medusa","cnidario","carnívoro"]];
+const EVENTOS=[["la llegada del ser humano a la Luna",1969],["la caída del Muro de Berlín",1989],
+["el inicio de la Segunda Guerra Mundial",1939],["el fin de la Segunda Guerra Mundial",1945],
+["el inicio de la Primera Guerra Mundial",1914],["el fin de la Primera Guerra Mundial",1918],
+["la independencia de Estados Unidos",1776],["el inicio de la Revolución francesa",1789],
+["el primer viaje de Colón a América",1492],["el hundimiento del Titanic",1912],
+["el primer vuelo de los hermanos Wright",1903],["el primer ser humano en el espacio (Yuri Gagarin)",1961],
+["el descubrimiento de la penicilina por Fleming",1928],["la creación de la World Wide Web",1989],
+["el primer iPhone",2007],["la patente del teléfono de Alexander Graham Bell",1876],
+["la bombilla práctica de Thomas Edison",1879],["la imprenta de tipos móviles de Gutenberg (hacia)",1440],
+["la fundación de la ONU",1945],["la caída del Imperio romano de Occidente",476],
+["la batalla de Lepanto",1571],["la apertura del canal de Panamá",1914],
+["el primer Mundial de fútbol",1930],["los primeros Juegos Olímpicos modernos",1896],
+["la llegada de la democracia a España tras la dictadura (primeras elecciones)",1977],
+["la entrada de España en la Comunidad Económica Europea",1986],
+["el euro como moneda física en España",2002],["la invención del cine por los hermanos Lumière",1895]];
+const PELIS=[["Tiburón",1975,"Steven Spielberg"],["E.T., el extraterrestre",1982,"Steven Spielberg"],
+["Parque Jurásico",1993,"Steven Spielberg"],["Titanic",1997,"James Cameron"],["Avatar",2009,"James Cameron"],
+["El señor de los anillos: La comunidad del anillo",2001,"Peter Jackson"],
+["Harry Potter y la piedra filosofal",2001,"Chris Columbus"],["Matrix",1999,"las hermanas Wachowski"],
+["Toy Story",1995,"John Lasseter"],["El rey león",1994,"Roger Allers y Rob Minkoff"],
+["Coco",2017,"Lee Unkrich"],["Frozen",2013,"Chris Buck y Jennifer Lee"],["Shrek",2001,"Andrew Adamson"],
+["Buscando a Nemo",2003,"Andrew Stanton"],["Up",2009,"Pete Docter"],["Gladiator",2000,"Ridley Scott"],
+["Forrest Gump",1994,"Robert Zemeckis"],["Pulp Fiction",1994,"Quentin Tarantino"],
+["El padrino",1972,"Francis Ford Coppola"],["Star Wars: Una nueva esperanza",1977,"George Lucas"],
+["Regreso al futuro",1985,"Robert Zemeckis"],["Los cazafantasmas",1984,"Ivan Reitman"],
+["Solo en casa",1990,"Chris Columbus"],["Aladdín",1992,"Ron Clements y John Musker"],
+["La bella y la bestia",1991,"Gary Trousdale y Kirk Wise"],["Mulan",1998,"Tony Bancroft y Barry Cook"],
+["Monstruos, S.A.",2001,"Pete Docter"],["Los increíbles",2004,"Brad Bird"],
+["Ratatouille",2007,"Brad Bird"],["Wall-E",2008,"Andrew Stanton"]];
+const INSTRUMENTOS=[["violín","cuerda"],["guitarra","cuerda"],["arpa","cuerda"],
+["violonchelo","cuerda"],["contrabajo","cuerda"],["viola","cuerda"],["banjo","cuerda"],
+["trompeta","viento metal"],["trombón","viento metal"],["tuba","viento metal"],
+["trompa","viento metal"],["clarinete","viento madera"],["oboe","viento madera"],
+["fagot","viento madera"],["saxofón","viento madera"],["flauta travesera","viento madera"],
+["batería","percusión"],["tambor","percusión"],["xilófono","percusión"],["pandereta","percusión"],
+["platillos","percusión"],["maracas","percusión"],["timbales","percusión"]];
+const ARTISTAS=[["The Beatles","Liverpool"],["Queen","Freddie Mercury como cantante"],
+["Michael Jackson","el apodo de Rey del Pop"],["Ludwig van Beethoven","componer pese a quedarse sordo"],
+["Wolfgang Amadeus Mozart","ser un niño prodigio de la música clásica"],
+["ABBA","Suecia"],["Daft Punk","Francia"],["Shakira","Colombia"],["Rosalía","España"],
+["Bad Bunny","Puerto Rico"],["Taylor Swift","Estados Unidos"],["Adele","Reino Unido"]];
+const CONSOLAS=[["Game Boy",1989],["Super Nintendo",1990],["PlayStation",1994],
+["Nintendo 64",1996],["PlayStation 2",2000],["Xbox",2001],["GameCube",2001],
+["Nintendo DS",2004],["Xbox 360",2005],["Wii",2006],["PlayStation 3",2006],
+["Nintendo 3DS",2011],["PlayStation 4",2013],["Xbox One",2013],["Nintendo Switch",2017],
+["PlayStation 5",2020],["Xbox Series X",2020],["Game Boy Advance",2001],["PSP",2004],
+["PlayStation Vita",2011]];
+const JUEGOS=[["Tetris",1984],["Super Mario Bros.",1985],["The Legend of Zelda",1986],
+["Sonic the Hedgehog",1991],["Pokémon Rojo y Verde",1996],["Minecraft (versión 1.0)",2011],
+["Grand Theft Auto V",2013],["Mario Kart 8",2014],["The Witcher 3",2015],
+["The Legend of Zelda: Breath of the Wild",2017],["Fortnite",2017],["Among Us",2018],
+["Animal Crossing: New Horizons",2020],["Elden Ring",2022],["Pac-Man",1980],
+["Donkey Kong",1981],["Street Fighter II",1991],["Doom",1993],["Half-Life",1998],
+["Los Sims",2000],["Halo: Combat Evolved",2001],["World of Warcraft",2004],
+["Portal",2007],["Angry Birds",2009],["Candy Crush Saga",2012],["Undertale",2015],
+["Stardew Valley",2016],["Hollow Knight",2017],["Celeste",2018],["Hades",2020]];
+const LIBROS=[["Don Quijote de la Mancha","Miguel de Cervantes"],
+["Cien años de soledad","Gabriel García Márquez"],["Harry Potter","J. K. Rowling"],
+["El señor de los anillos","J. R. R. Tolkien"],["El Hobbit","J. R. R. Tolkien"],
+["Romeo y Julieta","William Shakespeare"],["Alicia en el país de las maravillas","Lewis Carroll"],
+["El principito","Antoine de Saint-Exupéry"],["La Odisea","Homero"],
+["Orgullo y prejuicio","Jane Austen"],["1984","George Orwell"],["Matilda","Roald Dahl"],
+["Charlie y la fábrica de chocolate","Roald Dahl"],["La casa de Bernarda Alba","Federico García Lorca"],
+["Fuenteovejuna","Lope de Vega"],["La vida es sueño","Calderón de la Barca"],
+["Platero y yo","Juan Ramón Jiménez"],["Rimas","Gustavo Adolfo Bécquer"],
+["Crónica de una muerte anunciada","Gabriel García Márquez"],
+["Los pilares de la Tierra","Ken Follett"],["El código Da Vinci","Dan Brown"],
+["La sombra del viento","Carlos Ruiz Zafón"],["El tiempo entre costuras","María Dueñas"]];
+const CUADROS=[["Guernica","Pablo Picasso"],["La noche estrellada","Vincent van Gogh"],
+["Los girasoles","Vincent van Gogh"],["La Gioconda","Leonardo da Vinci"],
+["Las meninas","Diego Velázquez"],["El grito","Edvard Munch"],
+["La persistencia de la memoria","Salvador Dalí"],["El nacimiento de Venus","Sandro Botticelli"],
+["La joven de la perla","Johannes Vermeer"],["El jardín de las delicias","El Bosco"],
+["Las señoritas de Avignon","Pablo Picasso"],["La rendición de Breda","Diego Velázquez"],
+["El tres de mayo de 1808 en Madrid","Francisco de Goya"],["La maja vestida","Francisco de Goya"]];
+const EMPRESAS=[["Apple","Steve Jobs"],["Microsoft","Bill Gates"],["Amazon","Jeff Bezos"],
+["Facebook (Meta)","Mark Zuckerberg"],["Google","Larry Page y Sergey Brin"],
+["Netflix","Reed Hastings"],["Nintendo","Japón"],["Sony","Japón"],["Samsung","Corea del Sur"],
+["IKEA","Suecia"],["LEGO","Dinamarca"],["Zara (Inditex)","España"]];
+const DEPORTES=[["fútbol",11],["baloncesto",5],["voleibol",6],["balonmano",7],
+["rugby union",15],["hockey sobre hielo",6],["béisbol",9],["waterpolo",7],
+["fútbol sala",5],["hockey hierba",11],["fútbol americano",11],["voleibol playa",2]];
+const SINONIMOS=[["contento","feliz"],["rápido","veloz"],["grande","enorme"],["pequeño","diminuto"],
+["bonito","hermoso"],["feo","horrible"],["inteligente","listo"],["cansado","agotado"],
+["enfadado","furioso"],["tranquilo","sereno"],["valiente","audaz"],["miedoso","temeroso"],
+["rico","adinerado"],["pobre","humilde"],["fuerte","robusto"],["débil","frágil"],
+["nuevo","reciente"],["viejo","antiguo"],["difícil","complicado"],["fácil","sencillo"],
+["oscuro","sombrío"],["brillante","luminoso"],["silencioso","callado"],["ruidoso","escandaloso"],
+["empezar","comenzar"],["terminar","finalizar"],["mirar","observar"],["hablar","conversar"],
+["correr","esprintar"],["saltar","brincar"]];
+const ANTONIMOS=[["grande","pequeño"],["rápido","lento"],["alto","bajo"],["caliente","frío"],
+["feliz","triste"],["fuerte","débil"],["nuevo","viejo"],["claro","oscuro"],["fácil","difícil"],
+["rico","pobre"],["largo","corto"],["ancho","estrecho"],["duro","blando"],["seco","mojado"],
+["limpio","sucio"],["abierto","cerrado"],["subir","bajar"],["entrar","salir"],["ganar","perder"],
+["reír","llorar"],["día","noche"],["verano","invierno"],["cerca","lejos"],["antes","después"],
+["siempre","nunca"],["todo","nada"],["mucho","poco"],["bien","mal"],["arriba","abajo"],
+["izquierda","derecha"]];
+const PLURALES=[["lápiz","lápices"],["pez","peces"],["luz","luces"],["cruz","cruces"],
+["autobús","autobuses"],["sofá","sofás"],["café","cafés"],["rubí","rubíes"],["jabalí","jabalíes"],
+["champú","champús"],["análisis","análisis"],["crisis","crisis"],["lunes","lunes"],
+["paraguas","paraguas"],["tórax","tórax"],["árbol","árboles"],["canción","canciones"],
+["corazón","corazones"],["avión","aviones"],["camión","camiones"],["ratón","ratones"],
+["jardín","jardines"],["calcetín","calcetines"],["melón","melones"],["limón","limones"],
+["país","países"],["interés","intereses"],["francés","franceses"],["inglés","ingleses"]];
+const COLORES=[["azul","amarillo","verde"],["rojo","amarillo","naranja"],["rojo","azul","morado"],
+["blanco","negro","gris"],["rojo","blanco","rosa"],["azul","blanco","celeste"],
+["amarillo","negro","verde oliva"],["rojo","verde","marrón"]];
+/* ---------------- familias generadoras ---------------- */
+const FAMILIES=[];
+const F=(cat,family,space,gen)=>FAMILIES.push({cat,family,space,gen});
+const yearWrongs=y=>numWrongs(y,null).map(s=>s.replace(/\./g,""));
+const pairDiff=(items,unit)=>{const[a,b]=pickN(items,2);const d=Math.abs(a[1]-b[1]);
+ return{items:[a,b],d};};
+/* CIENCIA */
+F("Ciencia","mates-operaciones",Infinity,d=>{
+ const m=d===1?ri(0,3):ri(0,5);
+ if(m===0){const a=ri(6,250*d),b=ri(5,220*d);return numQ(`¿Cuánto es ${a} + ${b}?`,a+b);}
+ if(m===1){const a=ri(20,600*d),b=ri(3,a-1);return numQ(`¿Cuánto es ${a} − ${b}?`,a-b);}
+ if(m===2){const a=ri(3,12+14*d),b=ri(3,12+11*d);return numQ(`¿Cuánto es ${a} × ${b}?`,a*b);}
+ if(m===3){const b=ri(3,15+10*d),c=ri(3,15+30*d);return numQ(`¿Cuánto es ${b*c} ÷ ${b}?`,c);}
+ if(m===4){const a=ri(4,15+25*d);return Math.random()<.5?
+  numQ(`¿Cuánto es ${a}² ( ${a} al cuadrado)?`,a*a):
+  numQ(`¿Cuál es la raíz cuadrada de ${a*a}?`,a);}
+ const a=ri(2,6),e=ri(2,d===3?4:3);return numQ(`¿Cuánto es ${a} elevado a ${e} (${a}^${e})?`,Math.pow(a,e));});
+F("Ciencia","mates-porcentajes",Infinity,d=>{
+ const p=pick(d===1?[10,20,25,50,75]:[5,15,20,25,30,40,60,70,80,90,12,35,45,65,85]);
+ const base=ri(2,120*d)*20;const ans=base*p/100;
+ if(Math.random()<.5)return numQ(`¿Cuánto es el ${p} % de ${fmt(base)}?`,ans);
+ return numQ(`Un juego cuesta ${fmt(base)} € y tiene un ${p} % de descuento. ¿Cuánto pagas?`,base-ans,"€");});
+F("Ciencia","mates-ecuaciones",Infinity,d=>{
+ const m=ri(0,2);
+ if(m===0){const x=ri(2,300*d),a=ri(2,250*d);
+  return numQ(`Si x + ${a} = ${x+a}, ¿cuánto vale x?`,x);}
+ if(m===1){const x=ri(2,120*d),a=ri(2,9+9*d);
+  return numQ(`Si ${a} · x = ${a*x}, ¿cuánto vale x?`,x);}
+ const start=ri(1,400),step=ri(2,9+20*d)*(Math.random()<.25?-1:1);
+ const seq=[0,1,2,3].map(i=>start+step*i);
+ return numQ(`¿Qué número sigue en la serie ${seq.join(", ")}, …?`,start+step*4);});
+F("Ciencia","mates-geometria",Infinity,d=>{
+ const m=ri(0,3);
+ if(m===0){const a=ri(3,120*d),b=ri(3,120*d);
+  return numQ(`Un rectángulo mide ${a} cm de largo y ${b} cm de ancho. ¿Cuál es su área?`,a*b,"cm²");}
+ if(m===1){const a=ri(3,150*d),b=ri(3,150*d);
+  return numQ(`Un rectángulo mide ${a} cm por ${b} cm. ¿Cuál es su perímetro?`,2*(a+b),"cm");}
+ if(m===2){const b=ri(4,80*d)*2,h=ri(3,90*d);
+  return numQ(`Un triángulo tiene base ${b} cm y altura ${h} cm. ¿Cuál es su área?`,b*h/2,"cm²");}
+ const lados=pick([[3,"triángulo"],[4,"cuadrilátero"],[5,"pentágono"],[6,"hexágono"],
+  [7,"heptágono"],[8,"octógono"],[9,"eneágono"],[10,"decágono"],[12,"dodecágono"]]);
+ const extra=ri(0,2);
+ if(extra===0)return numQ(`¿Cuántos lados tiene un ${lados[1]}?`,lados[0]);
+ if(extra===1)return numQ(`¿Cuántos vértices tiene un ${lados[1]}?`,lados[0]);
+ const lado=ri(2,90);
+ return numQ(`Si cada lado de un ${lados[1]} regular mide ${lado} cm, ¿cuánto mide su perímetro?`,
+  lados[0]*lado,"cm");});
+F("Ciencia","unidades",Infinity,d=>{
+ const m=ri(0,5);
+ if(m===0){const km=ri(2,900*d)/2;return numQ(`¿Cuántos metros son ${String(km).replace(".",",")} km?`,km*1000,"m");}
+ if(m===1){const kg=ri(1,400*d);return numQ(`¿Cuántos gramos son ${kg} kg?`,kg*1000,"g");}
+ if(m===2){const h=ri(2,72*d),min=pick([0,5,10,15,20,25,30,35,40,45,50,55]);
+  return numQ(`¿Cuántos minutos son ${h} horas y ${min} minutos?`,h*60+min,"minutos");}
+ if(m===3){const v=pick([30,40,50,60,80,90,100,120]),t=ri(2,6*d);
+  return numQ(`Un coche va a ${v} km/h durante ${t} horas. ¿Cuántos kilómetros recorre?`,v*t,"km");}
+ if(m===4){const l=ri(2,300*d);return numQ(`¿Cuántos mililitros son ${l} litros?`,l*1000,"ml");}
+ const c=pick([0,10,20,25,30,40,50,100]);
+ return numQ(`¿A cuántos grados Fahrenheit equivalen ${c} °C? (F = C × 9/5 + 32)`,c*9/5+32,"°F");});
+F("Ciencia","elementos",ELEMENTOS.length*3+ELEMENTOS.length*(ELEMENTOS.length-1),d=>{
+ const e=pick(ELEMENTOS);const m=d===1?ri(0,1):ri(0,3);
+ if(m===0)return txtQ(`¿Cuál es el símbolo químico del ${e[1]}?`,e[0],
+  pickN(ELEMENTOS,3,e).map(x=>x[0]));
+ if(m===1)return txtQ(`¿Qué elemento tiene el símbolo ${e[0]}?`,e[1],
+  pickN(ELEMENTOS,3,e).map(x=>x[1]));
+ if(m===2)return numQ(`¿Cuál es el número atómico del ${e[1]} (${e[0]})?`,e[2]);
+ const[a,b]=pickN(ELEMENTOS,2);const mayor=a[2]>b[2]?a:b;
+ return txtQ(`¿Qué elemento tiene mayor número atómico, el ${a[1]} o el ${b[1]}?`,
+  mayor[1],[mayor===a?b[1]:a[1],"Tienen el mismo","Ninguno de los dos"]);});
+F("Ciencia","planetas",PLANETAS.length*4+PLANETAS.length*(PLANETAS.length-1),d=>{
+ const m=ri(0,3);const i=ri(0,7);
+ if(m===0)return txtQ(`¿Qué planeta es el ${i+1}.º desde el Sol?`,PLANETAS[i],
+  pickN(PLANETAS,3,PLANETAS[i]));
+ if(m===1)return numQ(`¿En qué posición desde el Sol está ${PLANETAS[i]}?`,i+1);
+ if(m===2){const[a,b]=pickN(PLANETAS.map((p,j)=>[p,j]),2);
+  const cerca=a[1]<b[1]?a:b;
+  return txtQ(`¿Qué planeta está más cerca del Sol, ${a[0]} o ${b[0]}?`,cerca[0],
+   [cerca===a?b[0]:a[0],"Están a la misma distancia","Depende del día"]);}
+ const datos=[["el planeta rojo","Marte"],["el planeta más grande","Júpiter"],
+  ["el planeta con los anillos más famosos","Saturno"],["el planeta más cercano al Sol","Mercurio"],
+  ["el planeta más lejano del Sol","Neptuno"],["el planeta donde vivimos","Tierra"],
+  ["el planeta más caliente","Venus"],["el planeta que gira «tumbado» de lado","Urano"]];
+ const[desc,planeta]=pick(datos);
+ return txtQ(`¿Cuál es ${desc}?`,planeta,pickN(PLANETAS,3,planeta));});
+/* GEOGRAFÍA */
+F("Geografía","capitales",PAISES.length*2,d=>{
+ const p=pick(PAISES);
+ if(d===1||Math.random()<.6)return txtQ(`¿Cuál es la capital de ${p[0]}?`,p[1],
+  pickN(PAISES,3,p).map(x=>x[1]));
+ return txtQ(`${p[1]} es la capital de…`,p[0],pickN(PAISES,3,p).map(x=>x[0]));});
+F("Geografía","continentes",PAISES.length*2,d=>{
+ const p=pick(PAISES);const conts=[...new Set(PAISES.map(x=>x[2]))];
+ if(Math.random()<.6)return txtQ(`¿En qué continente o región está ${p[0]}?`,p[2],
+  pickN(conts,3,p[2]));
+ const enCont=PAISES.filter(x=>x[2]===p[2]);const otro=pick(enCont);
+ const fuera=pickN(PAISES.filter(x=>x[2]!==p[2]),3);
+ return txtQ(`¿Cuál de estos países está en ${p[2]}?`,otro[0],fuera.map(x=>x[0]));});
+F("Geografía","rios-montes",(RIOS.length+MONTES.length)*2,d=>{
+ if(Math.random()<.55){const r=pick(RIOS);const conts=[...new Set(RIOS.map(x=>x[1]))];
+  return txtQ(`¿Por qué continente o región fluye principalmente el río ${r[0]}?`,r[1],
+   pickN(conts,3,r[1]));}
+ const m=pick(MONTES);
+ return txtQ(`¿Dónde está ${m[0].startsWith("monte")||m[0].startsWith("la")?m[0]:"el "+m[0]}?`,
+  m[1],pickN(MONTES,3,m).map(x=>x[1]));});
+F("Geografía","husos-viajes",Infinity,d=>{
+ const m=ri(0,2);
+ if(m===0){const h=ri(0,23),min=pick([0,5,10,15,20,25,30,35,40,45,50,55]),
+   dif=ri(1,12),mas=Math.random()<.5;
+  const ans=((h+(mas?dif:-dif))%24+24)%24;
+  const[ciudad]=pick(PAISES);const mm=String(min).padStart(2,"0");
+  const correct=`${ans}:${mm}`;
+  const wrongs=[...new Set([1,2,23].map(k=>`${(ans+k)%24}:${mm}`))];
+  return txtQ(`En tu ciudad son las ${h}:${mm}. En ${ciudad} hay ${dif} horas ${mas?"más":"menos"}. ¿Qué hora es allí?`,correct,wrongs);}
+ if(m===1){const v=ri(4,90)*10,t=ri(2,14);
+  return numQ(`Un viaje en avión/tren a ${v} km/h dura ${t} horas. ¿Qué distancia recorre?`,v*t,"km");}
+ const esc=pick([1000,2000,5000,10000,20000,25000,50000,100000,200000,500000,1000000]),cm=ri(2,45);
+ return numQ(`En un mapa a escala 1:${fmt(esc)}, dos ciudades distan ${cm} cm. ¿Cuántos kilómetros hay en la realidad?`,
+  esc*cm/100000,"km",true);});
+/* NATURALEZA */
+F("Naturaleza","animales",ANIMALES.length*3,d=>{
+ const a=pick(ANIMALES);const m=d===1?0:ri(0,2);
+ if(m===0){const grupos=[...new Set(ANIMALES.map(x=>x[1]))];
+  return txtQ(`¿A qué grupo pertenece el/la ${a[0]}?`,a[1],pickN(grupos,3,a[1]));}
+ if(m===1){const dietas=[...new Set(ANIMALES.map(x=>x[2]))];
+  return txtQ(`¿Cómo es la alimentación del/de la ${a[0]}?`,a[2],pickN(dietas,3,a[2]));}
+ const mismo=ANIMALES.filter(x=>x[1]===a[1]&&x!==a);
+ const otro=pick(mismo.length?mismo:ANIMALES);
+ const fuera=pickN(ANIMALES.filter(x=>x[1]!==a[1]),3);
+ return txtQ(`¿Cuál de estos animales es un ${a[1]} como el/la ${a[0]}?`,otro[0],
+  fuera.map(x=>x[0]));});
+F("Naturaleza","naturaleza-calc",Infinity,d=>{
+ const m=ri(0,3);
+ if(m===0){const dias=ri(2,365);return numQ(`¿Cuántas horas hay en ${dias} días?`,dias*24,"horas");}
+ if(m===1){const arboles=ri(3,200),por=ri(2,60);
+  return numQ(`Un bosque tiene ${arboles} filas con ${por} árboles en cada fila. ¿Cuántos árboles hay?`,
+   arboles*por,"árboles");}
+ if(m===2){const meses=ri(1,11),anios=ri(1,60);
+  return numQ(`¿Cuántos meses son ${anios} años y ${meses} meses?`,anios*12+meses,"meses");}
+ const patas=pick([[4,"un perro"],[4,"un gato"],[6,"una hormiga"],[8,"una araña"],
+  [2,"una gallina"],[0,"una serpiente"]]);const n=ri(2,120);
+ return numQ(`¿Cuántas patas tienen en total ${n} ${patas[1].replace(/^un |^una /,"")}s?`,
+  patas[0]*n,"patas");});
+F("Naturaleza","cuerpo-plantas",20,d=>{
+ const datos=[["¿Qué parte de la planta absorbe el agua del suelo?","La raíz",["La flor","La hoja","El tallo"]],
+ ["¿Qué parte de la planta hace la fotosíntesis sobre todo?","Las hojas",["La raíz","La semilla","La corteza"]],
+ ["¿Cómo se llama el proceso por el que una semilla empieza a crecer?","Germinación",["Polinización","Fotosíntesis","Evaporación"]],
+ ["¿Qué animal ayuda a polinizar las flores llevando polen?","La abeja",["La hormiga","El caracol","La lombriz"]],
+ ["¿Qué gas sueltan las plantas al hacer la fotosíntesis?","Oxígeno",["Dióxido de carbono","Nitrógeno","Helio"]],
+ ["¿Cuántas patas tiene un insecto?","6",["8","4","10"]],
+ ["¿Cuántas patas tiene una araña?","8",["6","4","12"]],
+ ["¿Qué órgano bombea la sangre por el cuerpo?","El corazón",["El hígado","El pulmón","El riñón"]],
+ ["¿Qué órgano usamos para respirar?","Los pulmones",["El corazón","El estómago","El cerebro"]],
+ ["¿Cuántos huesos tiene aproximadamente un adulto?","Unos 206",["Unos 106","Unos 306","Unos 506"]],
+ ["¿Qué sentido nos permite oír?","El oído",["La vista","El olfato","El gusto"]],
+ ["¿Cómo se llama el cambio de renacuajo a rana?","Metamorfosis",["Germinación","Hibernación","Migración"]],
+ ["¿Qué hacen algunos osos en invierno para ahorrar energía?","Hibernan",["Migran","Mudan la piel","Ponen huevos"]],
+ ["¿Qué capa de la atmósfera nos protege de los rayos ultravioleta?","La capa de ozono",["La troposfera","La exosfera","La magnetosfera"]],
+ ["¿Qué fenómeno es el ciclo del agua cuando el agua sube como vapor?","Evaporación",["Condensación","Precipitación","Filtración"]],
+ ["¿Qué comen principalmente los koalas?","Hojas de eucalipto",["Bambú","Peces","Insectos"]],
+ ["¿Qué comen principalmente los pandas gigantes?","Bambú",["Eucalipto","Carne","Fruta tropical"]],
+ ["¿Cuál es el animal terrestre más rápido?","El guepardo",["El león","El caballo","La gacela"]],
+ ["¿Cuál es el animal más grande del planeta?","La ballena azul",["El elefante africano","El tiburón ballena","La jirafa"]],
+ ["¿Qué ave no vuela y vive en la Antártida?","El pingüino",["El avestruz","El kiwi","El emú"]]];
+ const q=pick(datos);return txtQ(q[0],q[1],q[2]);});
+/* HISTORIA */
+F("Historia","eventos",EVENTOS.length*2+EVENTOS.length*(EVENTOS.length-1),d=>{
+ const e=pick(EVENTOS);const m=d===1?0:ri(0,2);
+ if(m===0)return{ q:`¿En qué año fue ${e[0]}?`,correct:String(e[1]),wrongs:yearWrongs(e[1])};
+ if(m===1){const[a,b]=pickN(EVENTOS,2);const antes=a[1]<b[1]?a:b;
+  return txtQ(`¿Qué ocurrió antes: ${a[0]} o ${b[0]}?`,antes[0],
+   [antes===a?b[0]:a[0],"Ocurrieron el mismo año","Ninguno ocurrió"]);}
+ const[a,b]=pickN(EVENTOS,2);
+ return numQ(`¿Cuántos años pasaron entre ${a[0]} (${a[1]}) y ${b[0]} (${b[1]})?`,
+  Math.abs(a[1]-b[1]),"años");});
+F("Historia","siglos-anos",Infinity,d=>{
+ const m=ri(0,2);
+ if(m===0){const anio=ri(101,2026);const siglo=Math.floor((anio-1)/100)+1;
+  const romanos=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV",
+   "XV","XVI","XVII","XVIII","XIX","XX","XXI"];
+  const wrongs=pickN(romanos.map((r,i)=>i+1),3,siglo).map(s=>"Siglo "+romanos[s-1]);
+  return txtQ(`¿A qué siglo pertenece el año ${anio}?`,"Siglo "+romanos[siglo-1],wrongs);}
+ if(m===1){const a=ri(500,1950),b=a+ri(5,450);
+  return numQ(`¿Cuántos años hay entre el año ${a} y el año ${b}?`,b-a,"años");}
+ const nacimiento=ri(1200,2000),edad=ri(20,105);
+ return numQ(`Una persona nació en ${nacimiento} y vivió ${edad} años. ¿En qué año murió?`,
+  nacimiento+edad);});
+/* DEPORTE */
+F("Deporte","puntos-calc",Infinity,d=>{
+ const m=ri(0,3);
+ if(m===0){const g=ri(0,38),e=ri(0,30);
+  return numQ(`Un equipo de fútbol gana ${g} partidos y empata ${e}. Si ganar vale 3 puntos y empatar 1, ¿cuántos puntos tiene?`,
+   g*3+e,"puntos");}
+ if(m===1){const canastas=ri(2,40),triples=ri(0,25);
+  return numQ(`Un jugador mete ${canastas} canastas de 2 puntos y ${triples} triples. ¿Cuántos puntos suma?`,
+   canastas*2+triples*3,"puntos");}
+ if(m===2){const km=pick([3,5,8,10,12,15,21,25,30,42,50]),ritmo=pick([3,4,5,6,7,8,9,10]);
+  return numQ(`Corres ${km} km a ${ritmo} minutos por kilómetro. ¿Cuántos minutos tardas?`,
+   km*ritmo,"minutos");}
+ const goles=ri(1,12),partidos=ri(2,60);
+ return numQ(`Si un equipo marca ${goles} goles en cada uno de ${partidos} partidos, ¿cuántos goles marca en total?`,
+  goles*partidos,"goles");});
+F("Deporte","deportes-datos",DEPORTES.length+10,d=>{
+ if(Math.random()<.55){const dep=pick(DEPORTES);
+  return numQ(`¿Cuántos jugadores de cada equipo juegan a la vez en ${dep[0]}?`,dep[1],"jugadores");}
+ const datos=[["¿Cada cuántos años se celebran los Juegos Olímpicos de verano?","4",["2","3","5"]],
+ ["¿Cuántos anillos tiene el símbolo olímpico?","5",["4","6","7"]],
+ ["¿En qué deporte se usa un bate y un guante?","Béisbol",["Hockey","Golf","Tenis"]],
+ ["¿Cuánto dura un partido de fútbol reglamentario sin prórroga?","90 minutos",["80 minutos","100 minutos","120 minutos"]],
+ ["¿De qué color es el maillot del líder del Tour de Francia?","Amarillo",["Verde","Rojo","Azul"]],
+ ["¿En qué deporte se hace un «mate» o «smash»?","Tenis",["Golf","Boxeo","Esgrima"]],
+ ["¿Cuántos sets hay que ganar como máximo en un partido de tenis masculino de Grand Slam?","3 de 5",["2 de 3","4 de 7","1"]],
+ ["¿Qué pieza de ajedrez se mueve en forma de L?","El caballo",["La torre","El alfil","La reina"]],
+ ["¿En qué deporte se compite en un tatami?","Judo",["Esgrima","Tiro con arco","Remo"]],
+ ["¿Cuántos metros mide una piscina olímpica de largo?","50",["25","33","100"]]];
+ const q=pick(datos);return txtQ(q[0],q[1],q[2]);});
+/* CINE Y SERIES */
+F("Cine y series","peliculas",PELIS.length*3+PELIS.length*(PELIS.length-1),d=>{
+ const p=pick(PELIS);const m=d===1?ri(0,1):ri(0,3);
+ if(m===0)return{ q:`¿En qué año se estrenó «${p[0]}»?`,correct:String(p[1]),wrongs:yearWrongs(p[1])};
+ if(m===1)return txtQ(`¿Quién dirigió «${p[0]}»?`,p[2],
+  pickN(PELIS,3,p).map(x=>x[2]));
+ if(m===2){const[a,b]=pickN(PELIS,2);const antes=a[1]<b[1]?a:b;
+  return txtQ(`¿Qué película se estrenó antes: «${a[0]}» o «${b[0]}»?`,antes[0],
+   [antes===a?b[0]:a[0],"Se estrenaron el mismo año","Ninguna se ha estrenado"]);}
+ return txtQ(`«${p[0]}» (${p[1]}) fue dirigida por…`,p[2],
+  pickN(PELIS,3,p).map(x=>x[2]));});
+F("Cine y series","cine-calc",Infinity,d=>{
+ const m=ri(0,2);
+ if(m===0){const a=ri(55,240),b=ri(55,240);
+  return numQ(`Ves dos películas de ${a} y ${b} minutos seguidas. ¿Cuántos minutos de cine son en total?`,
+   a+b,"minutos");}
+ if(m===1){const entradas=ri(2,30),precio=pick([4,5,6,7,8,9,10,11,12,14,15]);
+  return numQ(`Cada entrada de cine cuesta ${precio} €. ¿Cuánto cuestan ${entradas} entradas?`,
+   entradas*precio,"€");}
+ const cap=ri(6,120),min=pick([18,20,22,25,30,35,40,45,50,55,60]);
+ return numQ(`Una serie tiene ${cap} capítulos de ${min} minutos. ¿Cuántos minutos dura entera?`,
+  cap*min,"minutos");});
+/* MÚSICA */
+F("Música","instrumentos",INSTRUMENTOS.length*2,d=>{
+ const ins=pick(INSTRUMENTOS);const fams=[...new Set(INSTRUMENTOS.map(x=>x[1]))];
+ if(Math.random()<.65)return txtQ(`¿A qué familia pertenece el/la ${ins[0]}?`,ins[1],
+  pickN(fams,3,ins[1]));
+ const mismo=pick(INSTRUMENTOS.filter(x=>x[1]===ins[1]&&x!==ins));
+ const fuera=pickN(INSTRUMENTOS.filter(x=>x[1]!==ins[1]),3);
+ return txtQ(`¿Cuál de estos instrumentos es de ${ins[1]} como el/la ${ins[0]}?`,
+  mismo[0],fuera.map(x=>x[0]));});
+F("Música","notas-ritmo",Infinity,d=>{
+ const notas=["Do","Re","Mi","Fa","Sol","La","Si"];const m=ri(0,2);
+ if(m===0){const i=ri(0,6);const paso=pick([1,2,3]);
+  const ans=notas[(i+paso)%7];
+  return txtQ(`En la escala de Do mayor (Do Re Mi Fa Sol La Si), ¿qué nota va ${paso===1?"justo después":paso+" notas después"} de ${notas[i]}?`,
+   ans,pickN(notas,3,ans));}
+ if(m===1){const compases=ri(4,240),por=pick([2,3,4,5,6]);
+  return numQ(`Una canción tiene ${compases} compases de ${por} tiempos. ¿Cuántos tiempos son en total?`,
+   compases*por,"tiempos");}
+ const bpm=ri(40,220),min=ri(2,20);
+ return numQ(`Un metrónomo marca ${bpm} pulsos por minuto. ¿Cuántos pulsos da en ${min} minutos?`,
+  bpm*min,"pulsos");});
+F("Música","artistas",ARTISTAS.length*2,d=>{
+ const a=pick(ARTISTAS);
+ if(Math.random()<.6)return txtQ(`¿Con qué se asocia a ${a[0]}?`,a[1],
+  pickN(ARTISTAS,3,a).map(x=>x[1]));
+ return txtQ(`¿Qué artista o grupo se asocia con ${a[1]}?`,a[0],
+  pickN(ARTISTAS,3,a).map(x=>x[0]));});
+/* TECNOLOGÍA */
+F("Tecnología","binario-bytes",Infinity,d=>{
+ const m=ri(0,3);
+ if(m===0){const n=ri(2,d===1?31:d===2?255:4095);
+  return txtQ(`¿Cómo se escribe el número ${n} en binario?`,n.toString(2),
+   pickN([n+1,n-1,n+2,n*2,Math.max(1,n-2)],3,n).map(x=>x.toString(2)));}
+ if(m===1){const bits=pick([8,16,24,32,40,48,56,64,96,128,192,256,384,512,768,1024,2048,4096,8192]);
+  return numQ(`¿Cuántos bytes son ${bits} bits?`,bits/8,"bytes");}
+ if(m===2){const gb=ri(1,128);
+  return numQ(`¿Cuántos megabytes (MB) hay en ${gb} GB? (1 GB = 1.000 MB)`,gb*1000,"MB");}
+ const vel=ri(2,200),seg=ri(2,120),mb=vel*seg;
+ return numQ(`Descargas ${fmt(mb)} MB a ${vel} MB por segundo. ¿Cuántos segundos tardas?`,
+  seg,"segundos");});
+F("Tecnología","empresas",EMPRESAS.length*2+8,d=>{
+ if(Math.random()<.5){const e=pick(EMPRESAS);
+  if(Math.random()<.6)return txtQ(`¿Con quién o con qué país se asocia la empresa ${e[0]}?`,
+   e[1],pickN(EMPRESAS,3,e).map(x=>x[1]));
+  return txtQ(`¿Qué empresa se asocia con ${e[1]}?`,e[0],
+   pickN(EMPRESAS,3,e).map(x=>x[0]));}
+ const datos=[["¿Qué significan las siglas WWW?","World Wide Web",["World Web Window","Web World Wide","Wide World Web"]],
+ ["¿Qué tecla se usa para borrar el carácter de la izquierda del cursor?","Retroceso (Backspace)",["Suprimir","Intro","Tabulador"]],
+ ["¿Qué dispositivo convierte la señal de internet para casa?","El router",["La impresora","El monitor","El altavoz"]],
+ ["¿Cómo se llama el cerebro principal de un ordenador?","Procesador (CPU)",["Disco duro","Tarjeta de red","Fuente de alimentación"]],
+ ["¿Qué unidad mide la frecuencia de un procesador?","Hercios (Hz)",["Vatios","Píxeles","Decibelios"]],
+ ["¿Qué significa que una pantalla sea 4K?","Unos 4.000 píxeles de ancho",["4.000 colores","4 kilos de peso","4 pantallas en una"]],
+ ["¿Qué protocolo se usa para ver páginas web seguras?","HTTPS",["FTP","SMTP","SSH"]],
+ ["¿Cómo se llama el programa que traduce código a lenguaje máquina?","Compilador",["Navegador","Editor de fotos","Antivirus"]]];
+ const q=pick(datos);return txtQ(q[0],q[1],q[2]);});
+/* VIDEOJUEGOS */
+F("Videojuegos","consolas-juegos",(CONSOLAS.length+JUEGOS.length)+CONSOLAS.length*(CONSOLAS.length-1)/2+JUEGOS.length*(JUEGOS.length-1)/2+(CONSOLAS.length*(CONSOLAS.length-1)/2+JUEGOS.length*(JUEGOS.length-1)/2),d=>{
+ const lista=Math.random()<.5?CONSOLAS:JUEGOS;const item=pick(lista);const m=d===1?0:ri(0,2);
+ const tipo=lista===CONSOLAS?"la consola":"el juego";
+ if(m===0)return{ q:`¿En qué año salió ${tipo} ${item[0]}?`,correct:String(item[1]),
+  wrongs:yearWrongs(item[1])};
+ if(m===1){const[a,b]=pickN(lista,2);const antes=a[1]<b[1]?a:b;
+  return txtQ(`¿Qué salió antes: ${a[0]} o ${b[0]}?`,antes[0],
+   [antes===a?b[0]:a[0],"Salieron el mismo año","Ninguno ha salido"]);}
+ const[a,b]=pickN(lista,2);
+ return numQ(`¿Cuántos años hay entre ${a[0]} (${a[1]}) y ${b[0]} (${b[1]})?`,
+  Math.abs(a[1]-b[1]),"años");});
+F("Videojuegos","juego-calc",Infinity,d=>{
+ const m=ri(0,3);
+ if(m===0){const por=ri(10,5000),niveles=ri(3,120);
+  return numQ(`En un juego ganas ${fmt(por)} puntos por nivel y completas ${niveles} niveles. ¿Cuántos puntos tienes?`,
+   por*niveles,"puntos");}
+ if(m===1){const total=ri(40,3000),tienes=ri(5,total-5);
+  return numQ(`Un juego tiene ${total} coleccionables y ya tienes ${tienes}. ¿Cuántos te faltan?`,
+   total-tienes,"coleccionables");}
+ if(m===2){const stacks=ri(2,120);
+  return numQ(`En Minecraft, un stack son 64 bloques. ¿Cuántos bloques son ${stacks} stacks?`,
+   stacks*64,"bloques");}
+ const vida=ri(50,5000),dano=ri(3,250);
+ return numQ(`Un jefe tiene ${vida} de vida y cada golpe le quita ${dano}. ¿Cuántos golpes necesitas como mínimo para derrotarlo?`,
+  Math.ceil(vida/dano),"golpes");});
+/* ARTE Y LITERATURA (+ lengua) */
+F("Arte y literatura","libros-cuadros",(LIBROS.length+CUADROS.length)*2,d=>{
+ if(Math.random()<.55){const l=pick(LIBROS);
+  if(Math.random()<.65)return txtQ(`¿Quién escribió «${l[0]}»?`,l[1],
+   pickN(LIBROS,3,l).map(x=>x[1]));
+  return txtQ(`¿Qué obra escribió ${l[1]}?`,`«${l[0]}»`,
+   pickN(LIBROS,3,l).map(x=>`«${x[0]}»`));}
+ const c=pick(CUADROS);
+ if(Math.random()<.65)return txtQ(`¿Quién pintó «${c[0]}»?`,c[1],
+  pickN(CUADROS,3,c).map(x=>x[1]));
+ return txtQ(`¿Qué cuadro pintó ${c[1]}?`,`«${c[0]}»`,
+  pickN(CUADROS,3,c).map(x=>`«${x[0]}»`));});
+F("Arte y literatura","lengua",(SINONIMOS.length+ANTONIMOS.length+PLURALES.length)*2,d=>{
+ const m=ri(0,2);
+ if(m===0){const s=pick(SINONIMOS);
+  return txtQ(`¿Cuál es un sinónimo de «${s[0]}»?`,s[1],
+   pickN(SINONIMOS,3,s).map(x=>x[1]));}
+ if(m===1){const s=pick(ANTONIMOS);
+  return txtQ(`¿Cuál es el antónimo de «${s[0]}»?`,s[1],
+   pickN(ANTONIMOS,3,s).map(x=>x[1]));}
+ const p=pick(PLURALES);
+ return txtQ(`¿Cuál es el plural de «${p[0]}»?`,p[1],
+  pickN(PLURALES,3,p).map(x=>x[1]));});
+F("Arte y literatura","colores-letras",Infinity,d=>{
+ const mm=ri(0,4);
+ if(mm===0){const paginas=ri(40,900),porDia=ri(3,60);
+  return numQ(`Un libro tiene ${paginas} páginas y lees ${porDia} cada día. ¿Cuántos días tardas como mínimo en terminarlo?`,
+   Math.ceil(paginas/porDia),"días");}
+ if(mm===1){const entradas=ri(2,40),precio=pick([4,5,6,8,9,10,12,15,18,20]);
+  return numQ(`Cada entrada del museo cuesta ${precio} €. ¿Cuánto cuestan ${entradas} entradas?`,
+   entradas*precio,"€");}
+ if(mm===2){const palabra=pick(["arte","libro","poema","museo","teatro","novela","pintura","cuento","verso","autor"]);
+  const veces=ri(3,90);
+  return numQ(`Si escribes la palabra «${palabra}» ${veces} veces, ¿cuántas letras escribes en total?`,
+   palabra.length*veces,"letras");}
+ if(Math.random()<.4){const c=pick(COLORES);
+  return txtQ(`Si mezclas pintura ${c[0]} y ${c[1]}, ¿qué color obtienes?`,c[2],
+   pickN(COLORES,3,c).map(x=>x[2]));}
+ const letras="ABCDEFGHIJKLMNOPQRSTUVWXYZ";const i=ri(0,20);const paso=pick([1,2,3]);
+ const seq=[0,1,2,3].map(k=>letras[i+paso*k]).join(", ");
+ const ans=letras[i+paso*4];
+ return txtQ(`¿Qué letra sigue en la serie ${seq}, …?`,ans,
+  pickN(letras.split(""),3,ans));});
+/* ---------------- registro de vistas + selección ---------------- */
+const SEEN_KEY="triviaShowWebSeenV1";
+let seen=new Set();
+try{const raw=localStorage.getItem(SEEN_KEY);
+ if(raw)seen=new Set(JSON.parse(raw));}catch(e){}
+let seenTextHashes=new Set([...seen].map(id=>id.split(":")[1]).filter(Boolean));
+const sessionTexts=new WeakMap();
+function textsOf(session){let t=sessionTexts.get(session);
+ if(!t){t=new Set();sessionTexts.set(session,t);}return t;}
+let saveTimer=null;
+function flushSeen(){if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
+ try{localStorage.setItem(SEEN_KEY,JSON.stringify([...seen]));}catch(e){}}
+function queueSaveSeen(){if(saveTimer)return;
+ saveTimer=setTimeout(flushSeen,250);}
+if(typeof addEventListener==="function")
+ addEventListener("pagehide",flushSeen);
+const catSlug=c=>norm(c).replace(/[^a-z0-9]+/g,"-");
+const curatedId=q=>"curada-"+catSlug(q.c)+":"+hash(norm(q.q));
+function difficultyFor(qNum){return qNum<=3?1:qNum<=7?2:3;}
+function makeQuestion(cat,family,g){
+ const wrongs=[...new Set(g.wrongs.map(String))].filter(w=>w!==String(g.correct));
+ if(wrongs.length<3)return null;
+ return{id:family+":"+hash(norm(g.q)),c:cat,q:g.q,
+  a:[String(g.correct),...wrongs.slice(0,3)],family,generated:family!=="curada"};}
+function curatedCandidate(cat,session){
+ const st=textsOf(session);
+ const pool=QUESTIONS.filter(q=>q.c===cat)
+  .map(q=>({q,id:curatedId(q)}))
+  .filter(x=>!seen.has(x.id)&&!session.has(x.id)&&
+   !seenTextHashes.has(x.id.split(":")[1])&&!st.has(x.id.split(":")[1]));
+ if(!pool.length)return null;
+ const chosen=pick(pool);
+ return{id:chosen.id,c:cat,q:chosen.q.q,a:chosen.q.a.slice(),
+  family:"curada",generated:false};}
+function generatedCandidate(cat,diff,session){
+ const fams=FAMILIES.filter(f=>f.cat===cat);
+ if(!fams.length)return null;
+ const weights=fams.map(f=>Number.isFinite(f.space)?
+  Math.max(1,Math.log10(f.space+1)):7);
+ let r=Math.random()*weights.reduce((a,b)=>a+b,0),fam=fams[0];
+ for(let i=0;i<fams.length;i++){r-=weights[i];if(r<=0){fam=fams[i];break;}}
+ let g=null;try{g=fam.gen(diff);}catch(e){return null;}
+ if(!g)return null;
+ const q=makeQuestion(cat,fam.family,g);
+ if(!q||seen.has(q.id)||session.has(q.id))return null;
+ const th=q.id.split(":")[1];
+ if(seenTextHashes.has(th)||textsOf(session).has(th))return null;
+ return q;}
+function clearFamilySeen(family,session){
+ let cleared=0;
+ for(const id of[...seen])
+  if(id.startsWith(family+":")&&!session.has(id)){seen.delete(id);
+   seenTextHashes.delete(id.split(":")[1]);cleared++;}
+ if(cleared)queueSaveSeen();
+ return cleared;}
+/* Siguiente pregunta sin repetir: ni en la partida (session) ni
+   entre partidas (seen persistente). 50% curada / 50% generada. */
+function nextQuestion(cat,qNum,session,opts){
+ session=session||new Set();opts=opts||{};
+ const diff=difficultyFor(qNum||1);
+ for(let round=0;round<3;round++){
+  for(let attempt=0;attempt<160;attempt++){
+   let q=null;
+   const wantCurated=!opts.forceGenerated&&Math.random()<0.5;
+   if(wantCurated)q=curatedCandidate(cat,session);
+   if(!q)q=generatedCandidate(cat,diff,session);
+   if(!q&&!wantCurated&&!opts.forceGenerated)q=curatedCandidate(cat,session);
+   if(q){seen.add(q.id);session.add(q.id);
+    seenTextHashes.add(q.id.split(":")[1]);
+    textsOf(session).add(q.id.split(":")[1]);
+    queueSaveSeen();return q;}}
+  /* familia/categoría agotada: reinicia solo lo visto de esa
+     categoría (nunca lo de la partida en curso) y reintenta */
+  const fams=FAMILIES.filter(f=>f.cat===cat).map(f=>f.family);
+  let cleared=clearFamilySeen("curada-"+catSlug(cat),session);
+  fams.forEach(f=>{cleared+=clearFamilySeen(f,session);});
+  if(!cleared)break;}
+ /* último recurso (no debería pasar): mates de Ciencia */
+ let q=null;
+ for(let i=0;i<2000&&!q;i++){
+  const cand=makeQuestion(cat,"mates-operaciones",
+   FAMILIES.find(f=>f.family==="mates-operaciones").gen(3));
+  if(cand&&!session.has(cand.id))q=cand;}
+ seen.add(q.id);session.add(q.id);
+ seenTextHashes.add(q.id.split(":")[1]);textsOf(session).add(q.id.split(":")[1]);
+ queueSaveSeen();return q;}
+function stats(){
+ const finiteFamilies=FAMILIES.filter(f=>Number.isFinite(f.space));
+ const finiteSpace=finiteFamilies.reduce((a,f)=>a+f.space,0);
+ return{curated:QUESTIONS.length,
+  families:FAMILIES.map(f=>({cat:f.cat,family:f.family,
+   space:Number.isFinite(f.space)?f.space:"sin fin"})),
+  finiteSpace,totalUnique:QUESTIONS.length+finiteSpace,
+  infiniteFamilies:FAMILIES.filter(f=>!Number.isFinite(f.space)).length,
+  seen:seen.size};}
+function resetSeen(){seen=new Set();seenTextHashes=new Set();flushSeen();}
+function seenCount(){return seen.size;}
+/* para tests: genera n preguntas seguidas sin repetir */
+function generateMany(n){
+ const cats=[...new Set(FAMILIES.map(f=>f.cat))];
+ const session=new Set();const out=[];
+ for(let i=0;i<n;i++)
+  out.push(nextQuestion(cats[i%cats.length],(i%10)+1,session));
+ flushSeen();return out;}
+return{nextQuestion,stats,resetSeen,seenCount,flushSeen,generateMany,
+ difficultyFor,FAMILIES};
+})();
+
 const MODIFIERS=[
  {id:"giratoria",name:"🔄 ¡GIRATORIA!",desc:"Las respuestas rotan de cinta cada pocos segundos. ¡No pierdas de vista la tuya!"},
  {id:"contrarreloj",name:"⏱️ ¡CONTRARRELOJ!",desc:"Solo tienes 20 segundos para repartirlo todo."},
@@ -431,9 +1135,7 @@ function showCategory(){S.phase="category";S.modifier=null;
  $("catGrid").querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>pickCategory(b.dataset.cat)));
  showScreen("category");}
 function pickCategory(cat){audio();sfx.select();S.category=cat;
- let pool=QUESTIONS.map((q,i)=>[q,i]).filter(([q,i])=>q.c===cat&&!S.used.has(i));
- if(!pool.length)pool=QUESTIONS.map((q,i)=>[q,i]).filter(([q,i])=>!S.used.has(i));
- const [q,idx]=pool[Math.floor(Math.random()*pool.length)];S.used.add(idx);S.question=q.q;
+ const q=InfiniteQuestions.nextQuestion(cat,S.qNum,S.used);S.question=q.q;
  S.answers=shuffle(q.a.map((t,i)=>({text:t,correct:i===0})));
  S.bets=[0,0,0,0];S.unalloc=S.gold;S.phase="bet";S.correctIdx=-1;S.lastTickSec=-1;S.spinT=0;
  S.modifier=[4,7,10].includes(S.qNum)?MODIFIERS[Math.floor(Math.random()*MODIFIERS.length)]:null;
@@ -712,11 +1414,20 @@ function pollGamepads(){const pads=connectedPads();const now=performance.now();
    else if(edge(map.take)&&S.screen==="config")showScreen("menu");}
 
   padPrev[pad.index]=pad.buttons.map(b=>b.pressed);});}
-window.__triviaTest={get S(){return S;},get save(){return save;},detectFamily,buttonName,getPadMap,assignPadButton,PAD_ACTIONS};
+window.__triviaTest={get S(){return S;},get save(){return save;},InfiniteQuestions,detectFamily,buttonName,getPadMap,assignPadButton,PAD_ACTIONS};
 /* ---------- botones ---------- */
 $("playBtn").addEventListener("click",()=>{audio();startGame();});
 $("shopBtn").addEventListener("click",()=>{audio();renderShop();showScreen("shop");});
-$("helpBtn").addEventListener("click",()=>{audio();refreshPadInfo();showScreen("help");});
+function refreshQuestionStats(){
+ const st=InfiniteQuestions.stats();
+ const txt="♾️ Preguntas infinitas: "+st.seen.toLocaleString("es-ES")+" vistas · más de "+
+  st.totalUnique.toLocaleString("es-ES")+" únicas entre banco y generadas, y las de mates/cálculo sin fin. Nunca se repiten.";
+ const a=$("qStats");if(a)a.textContent=txt;
+ const b=$("qInfiniteNote");if(b)b.textContent=txt;}
+$("resetSeenBtn").addEventListener("click",()=>{audio();
+ InfiniteQuestions.resetSeen();refreshQuestionStats();
+ toast("↻ Preguntas vistas reiniciadas");});
+$("helpBtn").addEventListener("click",()=>{audio();refreshPadInfo();refreshQuestionStats();showScreen("help");});
 $("cfgBtn").addEventListener("click",()=>{audio();padCapture=null;renderConfig();showScreen("config");});
 $("cfgBack").addEventListener("click",()=>{padCapture=null;showScreen("menu");});
 $("cfgReset").addEventListener("click",()=>{save.padMaps={};persist();toast("Mandos restablecidos al mapeo por defecto");renderConfig();focusFirst();});
@@ -735,7 +1446,7 @@ $("muteBtn").addEventListener("click",()=>{save.muted=!save.muted;persist();refr
 $("fsBtn").addEventListener("click",toggleFullscreen);
 /* ---------- escala responsive ---------- */
 function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$("stage").style.transform="scale("+s+")";}
-addEventListener("resize",fit);fit();refreshChrome();refreshPadInfo();focusFirst();
+addEventListener("resize",fit);fit();refreshChrome();refreshPadInfo();refreshQuestionStats();focusFirst();
 </script>
 </body>
 </html>

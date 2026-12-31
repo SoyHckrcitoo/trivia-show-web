@@ -7,7 +7,11 @@ manos), repártelos entre las 4 cintas y salva solo los de la respuesta
 correcta; el resto cae a la piscina de pirañas. Tras revelar, devuelve
 los lingotes salvados al centro antes de la siguiente pregunta.
 
-- 10 preguntas, 40 lingotes, 292 preguntas propias en español (10 categorías).
+- 10 preguntas, 40 lingotes, **preguntas infinitas sin repetición**: banco
+  propio de 292 en español (10 categorías) + generador procedural (mates,
+  capitales, elementos, animales, años, binario…) con más de 5.500 únicas
+  finitas y las de cálculo sin fin. Registro persistente de vistas: nunca se
+  repite una hasta agotar su familia; contador y reinicio en Opciones.
 - Rondas especiales con toggles (Empezar → Opciones de juego): giratoria,
   rápida, doble botín, apagón, espejo, pirañas hambrientas, cristal
   personal, suelo resbaladizo, gravedad baja, intercambio, niebla,
