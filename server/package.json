@@ -1,0 +1,1 @@
+{"dependencies":{"ws":"^8.18.0"},"description":"Servidor WebSocket de salas para Trivia Show Web (relevo; el anfitrión es la autoridad).","engines":{"node":">=18"},"main":"server.js","name":"trivia-show-web-server","scripts":{"start":"node server.js"},"version":"2.0.0"}
