@@ -12,11 +12,14 @@ los lingotes salvados al centro antes de la siguiente pregunta.
   capitales, elementos, animales, años, binario…) con más de 5.500 únicas
   finitas y las de cálculo sin fin. Registro persistente de vistas: nunca se
   repite una hasta agotar su familia; contador y reinicio en Opciones.
-- Rondas especiales con toggles (Empezar → Opciones de juego): giratoria,
-  rápida, doble botín, apagón, espejo, pirañas hambrientas, cristal
-  personal, suelo resbaladizo, gravedad baja, intercambio, niebla,
-  impostor, respuestas invisibles y tercera persona.
-- Perfil con personaje 3D, trajes/sombreros, banco de lingotes y coronas
+- 23 rondas especiales con toggles Sí/No (Empezar → Opciones de juego):
+  giratoria, rápida, doble botín, apagón, espejo, pirañas hambrientas,
+  cristal personal, suelo resbaladizo, gravedad baja, intercambio, niebla,
+  impostor, respuestas invisibles, tercera persona, memoria, lingotes
+  pesados, turbo, viento, trampolín, carrusel, linterna, cámara loca y
+  suelo pegajoso.
+- Perfil con personaje 3D, trajes/sombreros/caras/accesorios, banco de
+  lingotes y coronas
   (se gana 1 corona llegando al final con oro; artículos con coronas).
 - Coop local 2-4 y online 2-4 con código de sala de 6 caracteres.
 - Teclado, ratón y mandos de cualquier tipo (Xbox, PlayStation, Switch,
