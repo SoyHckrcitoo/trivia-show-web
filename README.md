@@ -1,72 +1,81 @@
-# Trivia Show Web
+# Trivia Show Web v2 — 3D + online + PS4/PS5
 
-Concurso de TV jugable en web, Windows y Mac: empiezas con 40 lingotes de oro,
-en cada pregunta eliges categoría y repartes TODOS tus lingotes entre las 4
-respuestas (cintas A-D). Solo se salvan los de la respuesta correcta; el resto
-cae a la piscina de pirañas. 10 preguntas, rondas especiales en la 4, 7 y 10,
-tienda de trajes con el oro que guardes en el banco, y cooperativo local de
-1 a 4 jugadores con la pila compartida.
+Concurso de preguntas en 3D primera persona, juego **original** de
+SoyHckrcitoo (código, arte, preguntas y sonidos propios; sin afiliación
+con ningún juego de Steam). Coge lingotes del pedestal central (máx. 6 en
+manos), repártelos entre las 4 cintas y salva solo los de la respuesta
+correcta; el resto cae a la piscina de pirañas. Tras revelar, devuelve
+los lingotes salvados al centro antes de la siguiente pregunta.
 
-Juego original (código, textos, preguntas, arte y sonidos propios), inspirado
-en el género de concursos con lingotes y cintas. No es el juego de Steam ni
-está afiliado a él.
+- 10 preguntas, 40 lingotes, 292 preguntas propias en español (10 categorías).
+- Rondas especiales con toggles (Empezar → Opciones de juego): giratoria,
+  rápida, doble botín, apagón, espejo, pirañas hambrientas, cristal
+  personal, suelo resbaladizo, gravedad baja, intercambio, niebla,
+  impostor, respuestas invisibles y tercera persona.
+- Perfil con personaje 3D, trajes/sombreros, banco de lingotes y coronas
+  (se gana 1 corona llegando al final con oro; artículos con coronas).
+- Coop local 2-4 y online 2-4 con código de sala de 6 caracteres.
+- Teclado, ratón y mandos de cualquier tipo (Xbox, PlayStation, Switch,
+  8BitDo, genéricos; remapeo en Opciones → Mando, vibración).
+- `clasico.html` = versión 2D v1. `test-ps.html` = diagnóstico PS4/PS5.
 
-## Cómo jugar cada versión
+## Jugar en web
 
-- **Web**: abre `index.html` con doble clic en cualquier navegador moderno.
-  Funciona sin internet. El banco, la tienda y los mandos configurados se
-  guardan en ese navegador.
-- **Windows**: descomprime `TriviaShowWeb-Windows-x64.zip` y abre
-  `Trivia Show Web.exe` (doble clic, sin instalador ni administrador).
-  Como no está firmado, SmartScreen puede avisar: pulsa
-  **Más información → Ejecutar de todas formas**.
-- **Mac Apple Silicon (M1/M2/M3/M4)**: descomprime
-  `TriviaShowWeb-Mac-AppleSilicon.zip`, mueve `Trivia Show Web.app` donde
-  quieras y ábrela con **clic derecho → Abrir** la primera vez
-  (Gatekeeper avisa porque no está firmada; confirma con «Abrir»).
-- **Mac Intel**: lo mismo con `TriviaShowWeb-Mac-Intel.zip`.
+Abre `index.html` (o la web publicada). Sin CDN: Three.js y PeerJS van
+vendorizados en `js/`, funciona offline salvo el online.
 
-## Controles
+Controles PC: clic para capturar el ratón · WASD moverte · ratón mirar ·
+Shift correr · Espacio saltar · E recoger/depositar · Q retirar ·
+R depositar/recoger todos · C primera/tercera persona · Enter confirmar ·
+Esc pausa · F pantalla completa · M silencio. También botones +/− bajo
+cada respuesta.
 
-### Teclado (Jugador 1)
-- Flechas / WASD: mover cursor entre cintas y menús
-- 1-4: ir directo a una cinta (o elegir categoría)
-- Q quitar 1 lingote · E poner 1 · Shift+Q/E de 5 en 5
-- Enter: confirmar / elegir · Esc: pausa
-- F: pantalla completa · M: silencio
-- Ratón/toque: botones −5 −1 +1 +5 de cada cinta
+Mando: stick izquierdo moverte, derecho mirar, botón inferior
+(A/✕/B) recoger/depositar/elegir, derecho (B/○/A) retirar, superior
+(Y/△/X) saltar, gatillo correr, Start/Options/+ confirmar o pausa.
 
-### Mando (cualquiera)
-Vale cualquier mando que reconozca el navegador/sistema, por USB o Bluetooth:
-**Xbox One/Series, PlayStation DualShock 4 y DualSense, Nintendo Switch Pro y
-Joy-Con, 8BitDo y genéricos**. El juego detecta la familia y muestra los
-nombres de botones de esa familia (A/B/X/Y en Xbox, ✕/○/□/△ en Play,
-B/A/Y/X en Switch — ojo, en Switch A y B van al revés que en Xbox).
+## Online
 
-- Stick izquierdo / cruceta: mover
-- Botón inferior (A Xbox / ✕ Play / B Switch): poner 1 / elegir en menús
-- Botón derecho (B / ○ / A): quitar 1 / atrás
-- Botón izquierdo (X / □ / Y): quitar 5 · Botón superior (Y / △ / X): poner 5
-- LB/RB (L1/R1, L/R): cambiar de cinta
-- Start / Options / +: confirmar si todo está repartido; si no, pausa
-- Mantener pulsado repite la acción. Vibra al acertar y al caer lingotes
-  a las pirañas (si el mando lo soporta).
-- En solitario un mando controla al Jugador 1. En cooperativo P1 va con
-  teclado y P2-P4 con mandos; se pueden mezclar familias a la vez
-  (uno de Play + uno de Xbox + uno de Switch, por ejemplo).
+- **Por defecto P2P (PeerJS)**: Empezar → Crear sala, pasa el código de
+  6 caracteres; tus amigos: Unirse → código. Sin cuentas. El anfitrión
+  es la autoridad (preguntas, temporizador, revelado) y sus toggles de
+  rondas mandan. Si el anfitrión sale, la sala se cierra.
+- **Servidor WebSocket** (recomendado para navegador PlayStation, que
+  puede no soportar WebRTC): carpeta `server/` lista para Render gratis
+  (ver `server/README.md`). Todos ponen la misma URL `wss://…` en
+  Online → «Servidor WebSocket», o entra con `?ws=wss://tu-servidor`.
+- Enlace directo a una sala: `index.html?sala=CODIGO`.
 
-### ¿Mando raro o botones cambiados?
-Menú → **Configurar mando**: elige una acción (poner, quitar, poner 5,
-quitar 5, izquierda, derecha, confirmar, pausa) y pulsa el botón de tu
-mando que quieras asignarle. Se guarda por mando en ese navegador/PC y
-hay botón de restablecer. Así cualquier mando no estándar queda usable.
+## PS4 / PS5 (navegador integrado)
 
-## Rondas especiales
-Giratoria (las respuestas rotan de cinta), Contrarreloj (20 s),
-Doble botín (lo salvado se duplica), Apagón (las respuestas parpadean),
-Controles espejo (izquierda/derecha invertidos) y Pirañas hambrientas
-(si pierdes algo, se comen 2 lingotes más).
+- **PS4**: abre el navegador de internet y escribe la URL del juego.
+  Añade `?ps=1` al final para forzar el modo PlayStation.
+- **PS5**: no tiene app de navegador visible. La vía habitual es abrir
+  un enlace recibido (p. ej. enviarte la URL por un mensaje de PSN desde
+  el móvil/PC y abrirla en la consola) o usar los accesos que Sony deje
+  en cada firmware. No prometemos que Sony no cierre esos trucos: si no
+  abre, prueba primero `test-ps.html` para ver qué soporta tu consola.
+- Modo PS: gráficos bajos, textos y botones grandes +/− para repartir,
+  cámara del plató (L1/R1 cambia de vista), cruceta + ✕ en menús, y
+  caminar con el stick si el mando responde. Si no hay WebGL, cae solo
+  a la versión 2D (`clasico.html`), nunca pantalla en blanco.
+- Para el online en PS usa el servidor WebSocket (arriba).
 
-292 preguntas propias en español en 10 categorías: Videojuegos, Ciencia,
-Geografía, Historia, Deporte, Cine y series, Música, Naturaleza,
-Arte y literatura y Tecnología.
+## Descargas Windows / Mac
+
+Zips portables sin firmar (Electron): descomprime y doble clic.
+
+- Windows: si SmartScreen avisa, «Más información» → «Ejecutar de todas formas».
+- Mac: clic derecho en la app → «Abrir» (Gatekeeper). Hay zip Apple
+  Silicon (M1-M4) y zip Intel.
+
+## Desarrollo
+
+```bash
+python3 build-v2.py     # src/template-v2.html + banco -> v2/index.html (+ clasico.html)
+node test-v2.mjs        # Playwright: capturas, partida, online WS 2 contextos, modo PS
+node pack-v2.mjs        # Electron Windows x64 + Mac arm64/x64 -> dist-v2/
+```
+
+Tiempos y distribución ajustables en el objeto `CONFIG` al principio del
+script de `src/template-v2.html`.

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico PS4/PS5 · Trivia Show Web</title>
+<style>
+body{background:#07051a;color:#fff;font-family:Arial,sans-serif;margin:0;padding:24px}
+h1{color:#ffd94d;font-size:40px;margin:0 0 6px}
+p{font-size:22px;line-height:1.45}
+table{border-collapse:collapse;width:100%;font-size:24px;margin-top:16px}
+td{border:2px solid #6d28d9;padding:12px 16px;vertical-align:top}
+td.k{font-weight:900;color:#7dd3fc;width:38%}
+.ok{color:#39e07a;font-weight:900}.bad{color:#ff8a8a;font-weight:900}
+a{color:#ffd94d;font-weight:900;font-size:26px}
+#fps{font-size:34px;font-weight:900;color:#ffd94d}
+canvas{border:2px solid #6d28d9;border-radius:12px;margin-top:14px;max-width:100%}
+</style>
+</head>
+<body>
+<h1>🩺 Diagnóstico Trivia Show Web</h1>
+<p>Haz una foto de esta pantalla desde la consola y mándala. Luego pulsa un botón del mando:
+si aparece en «Mando», el juego lo puede usar.</p>
+<table id="t"></table>
+<p>FPS de esta página: <span id="fps">…</span></p>
+<canvas id="c" width="640" height="220"></canvas>
+<p><a href="index.html?ps=1">▶ Ir al juego 3D (modo PS)</a> ·
+   <a href="clasico.html">Versión clásica 2D</a></p>
+<script>
+"use strict";
+function row(k,v,ok){return "<tr><td class='k'>"+k+"</td><td class='"+(ok===undefined?"":ok?"ok":"bad")+"'>"+v+"</td></tr>";}
+function glTest(type){try{var c=document.createElement("canvas");
+ var g=c.getContext(type);if(!g)return null;
+ var dbg=g.getExtension("WEBGL_debug_renderer_info");
+ return dbg?g.getParameter(dbg.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);}catch(e){return null;}}
+var gl1=glTest("webgl")||glTest("experimental-webgl");
+var gl2=glTest("webgl2");
+var ls=false;try{localStorage.setItem("__t","1");localStorage.removeItem("__t");ls=true;}catch(e){}
+var rows="";
+rows+=row("Navegador (user-agent)",navigator.userAgent);
+rows+=row("¿Es PlayStation?",/PlayStation 5/i.test(navigator.userAgent)?"Sí, PS5":
+ /PlayStation 4/i.test(navigator.userAgent)?"Sí, PS4":"No detectada",
+ /PlayStation [45]/i.test(navigator.userAgent));
+rows+=row("WebGL 1",gl1?("Sí · "+gl1):"NO disponible",!!gl1);
+rows+=row("WebGL 2",gl2?("Sí · "+gl2):"No (el juego usa WebGL 1, no pasa nada)",!!gl2);
+rows+=row("Gamepad API",navigator.getGamepads?"Sí · pulsa un botón del mando":"NO disponible",!!navigator.getGamepads);
+rows+=row("Mando ahora mismo","<span id='pad'>ninguno detectado todavía</span>");
+rows+=row("WebSocket",window.WebSocket?"Sí":"NO disponible",!!window.WebSocket);
+rows+=row("WebRTC (P2P)",window.RTCPeerConnection?"Sí":"NO disponible (usa servidor WebSocket)",!!window.RTCPeerConnection);
+rows+=row("localStorage (guardar banco/tienda)",ls?"Sí":"NO disponible",ls);
+rows+=row("Resolución",innerWidth+" × "+innerHeight+" · pixelRatio "+(devicePixelRatio||1));
+rows+=row("Pointer Lock (ratón PC)",document.body.requestPointerLock?"Sí":"No (en PS se usa cámara del plató)",!!document.body.requestPointerLock);
+rows+=row("Audio (WebAudio)",(window.AudioContext||window.webkitAudioContext)?"Sí":"No",!!(window.AudioContext||window.webkitAudioContext));
+document.getElementById("t").innerHTML=rows;
+/* cubo WebGL girando + FPS */
+var frames=0,last=performance.now();
+function fpsLoop(t){frames++;if(t-last>=1000){
+ document.getElementById("fps").textContent=frames;
+ frames=0;last=t;}requestAnimationFrame(fpsLoop);}
+requestAnimationFrame(fpsLoop);
+(function(){
+ var c=document.getElementById("c"),gl=c.getContext("webgl")||c.getContext("experimental-webgl");
+ if(!gl){var x=c.getContext("2d");x.fillStyle="#ff8a8a";x.font="900 34px Arial";
+  x.fillText("Sin WebGL: el juego caerá a la versión 2D",20,110);return;}
+ var vs="attribute vec3 p;attribute vec3 c;varying vec3 v;uniform mat4 m;"+
+  "void main(){v=c;gl_Position=m*vec4(p,1.0);}";
+ var fs="precision mediump float;varying vec3 v;void main(){gl_FragColor=vec4(v,1.0);}";
+ function sh(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;}
+ var pr=gl.createProgram();
+ gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));
+ gl.linkProgram(pr);gl.useProgram(pr);
+ var verts=new Float32Array([
+  -.6,-.6,.6, 1,.85,.2,  .6,-.6,.6, 1,.85,.2,  .6,.6,.6, 1,.85,.2,  -.6,.6,.6, 1,.85,.2,
+  -.6,-.6,-.6, .2,.8,1,  -.6,.6,-.6, .2,.8,1,  .6,.6,-.6, .2,.8,1,  .6,-.6,-.6, .2,.8,1,
+  -.6,.6,-.6, 1,.4,.8,  -.6,.6,.6, 1,.4,.8,  .6,.6,.6, 1,.4,.8,  .6,.6,-.6, 1,.4,.8,
+  -.6,-.6,-.6, .2,1,.5,  .6,-.6,-.6, .2,1,.5,  .6,-.6,.6, .2,1,.5,  -.6,-.6,.6, .2,1,.5]);
+ var idx=new Uint16Array([0,1,2,0,2,3, 4,5,6,4,6,7, 8,9,10,8,10,11, 12,13,14,12,14,15]);
+ var vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+ gl.bufferData(gl.ARRAY_BUFFER,verts,gl.STATIC_DRAW);
+ var ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
+ gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
+ var pl=gl.getAttribLocation(pr,"p"),cl=gl.getAttribLocation(pr,"c"),ml=gl.getUniformLocation(pr,"m");
+ gl.enableVertexAttribArray(pl);gl.enableVertexAttribArray(cl);
+ gl.vertexAttribPointer(pl,3,gl.FLOAT,false,24,0);
+ gl.vertexAttribPointer(cl,3,gl.FLOAT,false,24,12);
+ gl.enable(gl.DEPTH_TEST);
+ function draw(t){var a=t/700,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(a*.7),sb=Math.sin(a*.7);
+  var m=new Float32Array([ca,0,-sa,0, sa*sb,cb,ca*sb,0, sa*cb,-sb,ca*cb,0, 0,0,-3.2,1]);
+  gl.viewport(0,0,c.width,c.height);gl.clearColor(.04,.02,.16,1);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniformMatrix4fv(ml,false,m);gl.drawElements(gl.TRIANGLES,24,gl.UNSIGNED_SHORT,0);
+  requestAnimationFrame(draw);}
+ requestAnimationFrame(draw);})();
+/* mando en vivo */
+setInterval(function(){
+ var pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];
+ var el=document.getElementById("pad");if(!el)return;
+ if(!pads.length){el.textContent="ninguno detectado todavía (pulsa un botón)";return;}
+ el.innerHTML=pads.map(function(p){
+  var pressed=p.buttons.map(function(b,i){return b.pressed?i:-1;}).filter(function(i){return i>=0;});
+  return "<b>"+p.id+"</b><br>mapeo: "+p.mapping+" · botones: "+p.buttons.length+
+   " · ejes: "+p.axes.length+"<br>ejes: "+p.axes.map(function(v){return v.toFixed(2);}).join(", ")+
+   "<br>pulsados ahora: "+(pressed.length?pressed.join(", "):"ninguno");}).join("<hr>");
+},120);
+</script>
+</body>
+</html>
