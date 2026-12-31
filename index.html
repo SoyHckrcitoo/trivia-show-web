@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trivia Show Web</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+body{background:#07051a;overflow:hidden;color:#fff}
+#wrap{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% -10%,#3b1d7a 0%,#140a38 55%,#07051a 100%)}
+#stage{width:1280px;height:720px;position:relative;flex:none;transform-origin:center center;overflow:hidden;border-radius:14px;background:linear-gradient(180deg,#1b0f4a 0%,#2a1466 42%,#170b3d 78%,#0d0626 100%);box-shadow:0 0 80px #000c}
+.spot{position:absolute;top:-40px;width:190px;height:560px;background:linear-gradient(180deg,rgba(255,230,150,.30),rgba(255,230,150,0));clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);pointer-events:none;animation:sway 7s ease-in-out infinite alternate;transform-origin:top center}
+@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.bulbs{position:absolute;top:52px;left:0;right:0;display:flex;justify-content:space-between;padding:0 26px;pointer-events:none}
+.bulbs i{width:12px;height:12px;border-radius:50%;background:#ffd94d;box-shadow:0 0 14px 4px #ffb30099;animation:blink 1s steps(2) infinite}
+.bulbs i:nth-child(even){animation-delay:.5s;background:#ff7ad9;box-shadow:0 0 14px 4px #ff3ec899}
+@keyframes blink{50%{opacity:.25}}
+header{position:absolute;top:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:14px;padding:0 18px;background:linear-gradient(180deg,#000a,#0000);z-index:30}
+.logo{font-size:24px;font-weight:900;letter-spacing:1px;color:#ffd94d;text-shadow:0 2px 0 #b26a00,0 4px 14px #000}
+.logo span{color:#ff7ad9}
+.hbtn{margin-left:auto;display:flex;gap:8px;align-items:center}
+.bank{background:#0008;border:2px solid #ffd94d;color:#ffd94d;font-weight:800;border-radius:999px;padding:5px 14px;font-size:17px}
+button{cursor:pointer;border:none;border-radius:12px;font-weight:800;color:#fff;background:linear-gradient(180deg,#7b3ff2,#5525b8);padding:12px 22px;font-size:19px;box-shadow:0 5px 0 #34116e,0 8px 18px #0009;transition:transform .08s}
+button:hover{filter:brightness(1.15)}button:active{transform:translateY(3px);box-shadow:0 2px 0 #34116e}
+button.gold{background:linear-gradient(180deg,#ffe066,#f5a623);color:#5a3400;box-shadow:0 5px 0 #9c5d00,0 8px 18px #0009}
+button.small{padding:7px 13px;font-size:15px;border-radius:9px}
+button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.5)}
+.focused{outline:4px solid #fff!important;outline-offset:3px;filter:brightness(1.18)}
+.screen{position:absolute;inset:52px 0 0 0;display:none;padding:18px 34px;z-index:10}
+.screen.active{display:block}
+h1.title{font-size:62px;font-weight:900;line-height:.98;color:#ffd94d;text-shadow:0 4px 0 #b26a00,0 8px 0 #6e3c00,0 14px 34px #000}
+h1.title span{color:#ff7ad9;text-shadow:0 4px 0 #a3136e,0 8px 0 #5c0a3e,0 14px 34px #000}
+.sub{font-size:18px;color:#e6dcff;margin:10px 0 14px;max-width:620px;line-height:1.4}
+.menuGrid{display:grid;grid-template-columns:1.25fr .75fr;gap:30px;height:100%}
+.menuBtns{display:flex;flex-direction:column;gap:10px;width:430px}
+.menuBtns button{text-align:left;font-size:21px;padding:11px 20px}
+.playersRow{display:flex;align-items:center;gap:12px;background:#0007;border:2px solid #7b3ff2;border-radius:14px;padding:10px 14px;font-size:19px;font-weight:700}
+.playersRow .pnum{font-size:30px;color:#ffd94d;min-width:34px;text-align:center}
+.stageCard{background:#12073add;border:3px solid #7b3ff2;border-radius:22px;padding:18px;text-align:center;box-shadow:0 18px 40px #000a}
+.avatarBox{height:300px;display:flex;align-items:flex-end;justify-content:center}
+.avatarBox svg{height:300px;filter:drop-shadow(0 14px 12px #000a)}
+.pile{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:44px;align-content:flex-end}
+.ingot{width:46px;height:17px;background:linear-gradient(180deg,#ffe98a,#f7b731 55%,#c77f0a);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);box-shadow:inset 0 2px 2px #fff8}
+.ingot.sm{width:30px;height:12px}
+.audience{position:absolute;left:0;right:0;bottom:-14px;height:64px;display:flex;justify-content:space-around;align-items:flex-end;pointer-events:none;opacity:.85;z-index:2}
+.audience i{width:52px;height:52px;border-radius:50% 50% 0 0;background:#05030f;position:relative;animation:bob 1.6s ease-in-out infinite alternate}
+.audience i:nth-child(even){animation-delay:.5s;height:62px}
+@keyframes bob{from{transform:translateY(4px)}to{transform:translateY(-3px)}}
+.padStatus{margin-top:14px;font-size:16px;color:#bda8ff}
+h2.big{font-size:38px;font-weight:900;color:#ffd94d;text-shadow:0 3px 0 #b26a00,0 8px 22px #000;text-align:center}
+.centerNote{text-align:center;color:#e6dcff;font-size:19px;margin:8px 0 20px}
+.catGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:26px}
+.catCard{background:linear-gradient(180deg,#341a7d,#1d0d4d);border:4px solid #7b3ff2;border-radius:22px;padding:34px 12px 28px;text-align:center;font-size:26px;font-weight:900;box-shadow:0 16px 34px #000a}
+.catCard .ico{font-size:74px;display:block;margin-bottom:14px}
+.catCard small{display:block;margin-top:10px;font-size:15px;color:#bda8ff;font-weight:700}
+.specialTag{display:inline-block;background:#ff3e7a;color:#fff;font-weight:900;border-radius:999px;padding:5px 18px;font-size:18px;animation:pulse .7s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+/* --- pantalla de pregunta --- */
+#screen-bet{padding:8px 26px}
+.betTop{display:flex;align-items:center;gap:14px;font-weight:800;font-size:18px}
+.pill{background:#0008;border:2px solid #7b3ff2;border-radius:999px;padding:4px 14px}
+.pill.mod{border-color:#ff3e7a;color:#ffb3cd}
+.timerWrap{flex:1;height:22px;background:#0009;border:2px solid #fff6;border-radius:999px;overflow:hidden}
+#timerBar{height:100%;width:100%;background:linear-gradient(90deg,#39e07a,#ffd94d);transition:width .2s linear}
+#timerBar.low{background:linear-gradient(90deg,#ff3e3e,#ff8a3e)}
+#timerNum{font-size:26px;color:#ffd94d;min-width:64px;text-align:right}
+.presenter{display:flex;gap:18px;align-items:center;background:linear-gradient(180deg,#0d2a6b,#081a44);border:4px solid #39c2ff;border-radius:20px;padding:10px 22px;margin:10px 60px 12px;box-shadow:0 0 34px #39c2ff55,inset 0 0 40px #0007;min-height:118px}
+.presenter svg{height:96px;flex:none}
+#qText{font-size:31px;font-weight:800;line-height:1.25}
+#qCat{color:#8fd8ff;font-size:16px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.belts{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.belt{background:#160a3dcc;border:4px solid #4a2a9e;border-radius:18px;padding:10px 10px 12px;text-align:center;position:relative;transition:border-color .15s,transform .15s}
+.belt.cursorP1{border-color:#39e07a;transform:translateY(-6px);box-shadow:0 0 26px #39e07a88}
+.cursors{position:absolute;top:-17px;left:0;right:0;display:flex;justify-content:center;gap:5px;z-index:5}
+.cursorTag{font-size:14px;font-weight:900;color:#fff;border-radius:999px;padding:2px 10px;box-shadow:0 3px 8px #000a}
+.letter{display:inline-flex;width:38px;height:38px;border-radius:50%;background:#ffd94d;color:#5a3400;font-weight:900;font-size:21px;align-items:center;justify-content:center;vertical-align:middle;margin-right:8px}
+.answer{font-size:23px;font-weight:800;min-height:62px;display:flex;align-items:center;justify-content:center;line-height:1.2;padding:2px 4px}
+.conveyor{height:52px;border-radius:10px;background:repeating-linear-gradient(90deg,#2b2b3d 0 26px,#45455c 26px 34px);border:3px solid #111;position:relative;overflow:hidden;animation:beltmove 1s linear infinite}
+@keyframes beltmove{to{background-position:34px 0}}
+.beltGold{position:absolute;inset:6px;display:flex;flex-wrap:wrap;gap:2px;align-content:center;justify-content:center}
+.belt.correct{border-color:#39e07a;background:#0d3d24dd}
+.belt.wrong{border-color:#ff3e3e;background:#3d0d16dd}
+.belt.wrong .beltGold{animation:dropGold .9s ease-in forwards}
+.belt.correct .beltGold{animation:toSafe .9s ease-in forwards}
+@keyframes dropGold{to{transform:translateY(120px) rotate(24deg);opacity:0}}
+@keyframes toSafe{to{transform:translateY(-70px) scale(.6);opacity:0}}
+.betCount{font-size:34px;font-weight:900;color:#ffd94d;margin:6px 0 2px}
+.betBtns{display:flex;justify-content:center;gap:6px}
+.betBtns button{padding:8px 0;width:56px;font-size:17px;border-radius:9px}
+.betBottom{display:flex;align-items:center;gap:18px;margin-top:12px}
+.unallocBox{display:flex;align-items:center;gap:12px;background:#0008;border:3px solid #ffd94d;border-radius:16px;padding:6px 16px}
+#unallocNum{font-size:38px;font-weight:900;color:#ffd94d}
+.pool{position:relative;flex:1;height:86px;border-radius:16px;background:linear-gradient(180deg,#1e9bbf,#0b4a73 70%,#06304d);border:3px solid #39c2ff;overflow:hidden}
+.pool .wave{position:absolute;inset:0;background:repeating-radial-gradient(circle at 20px -6px,transparent 0 16px,rgba(255,255,255,.25) 17px 19px,transparent 20px 38px);animation:waveMove 3s linear infinite}
+@keyframes waveMove{to{background-position:76px 0}}
+.piranha{position:absolute;width:74px;animation:swim 5s ease-in-out infinite alternate}
+@keyframes swim{from{transform:translateX(0) scaleX(1)}49%{transform:translateX(210px) scaleX(1)}50%{transform:translateX(210px) scaleX(-1)}to{transform:translateX(0) scaleX(-1)}}
+.pool.frenzy .piranha{animation-duration:1.1s}
+.splash{position:absolute;width:10px;height:10px;border-radius:50%;background:#dff6ff;animation:splashUp .8s ease-out forwards;pointer-events:none}
+@keyframes splashUp{to{transform:translateY(-56px) scale(.3);opacity:0}}
+#confirmBtn{font-size:24px;padding:16px 30px}
+#revealPanel{display:none;align-items:center;gap:18px;background:#000c;border:3px solid #ffd94d;border-radius:16px;padding:10px 20px;margin-top:12px}
+#revealPanel.show{display:flex}
+#revealText{font-size:24px;font-weight:800;flex:1;line-height:1.3}
+.hint{font-size:15px;color:#bda8ff;text-align:center;margin-top:8px}
+/* tienda / ayuda / fin */
+.shopGrid{display:grid;grid-template-columns:340px 1fr;gap:26px}
+.items{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+.item{background:#160a3ddd;border:3px solid #4a2a9e;border-radius:16px;padding:9px;text-align:center}
+.item .swatch{height:46px;display:flex;align-items:center;justify-content:center;font-size:36px}
+.item .name{font-weight:900;font-size:15px;margin:4px 0;min-height:36px}
+.item button{width:100%;padding:9px;font-size:16px}
+.helpGrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:16px;line-height:1.55}
+.helpGrid .card{background:#12073add;border:3px solid #7b3ff2;border-radius:18px;padding:14px 20px}
+.helpGrid b{color:#ffd94d}
+kbd{background:#2b2b3d;border:2px solid #666;border-bottom-width:4px;border-radius:6px;padding:1px 8px;font-family:inherit;font-weight:800}
+.endBox{text-align:center;margin-top:40px}
+.endBox .finalGold{font-size:96px;font-weight:900;color:#ffd94d;text-shadow:0 5px 0 #b26a00,0 14px 36px #000}
+.overlay{position:absolute;inset:0;background:#05030fb8;display:none;align-items:center;justify-content:center;z-index:50}
+.overlay.show{display:flex}
+.overlay .box{background:#1d0d4d;border:4px solid #ffd94d;border-radius:24px;padding:36px 48px;text-align:center;max-width:760px;box-shadow:0 30px 70px #000}
+.overlay .box h2{font-size:52px;color:#ffd94d;margin-bottom:12px}
+.overlay .box p{font-size:22px;line-height:1.45;color:#e6dcff}
+#toast{position:absolute;bottom:26px;left:50%;transform:translateX(-50%) translateY(90px);background:#000d;border:3px solid #39e07a;color:#fff;font-weight:800;font-size:19px;border-radius:999px;padding:12px 26px;z-index:60;transition:transform .35s;max-width:90%}
+#toast.show{transform:translateX(-50%) translateY(0)}
+.cfgRow{display:flex;align-items:center;gap:16px;width:100%;text-align:left;margin-bottom:5px;font-size:17px;padding:6px 18px}
+.cfgRow .act{flex:1}.cfgRow .bind{background:#0009;border:2px solid #ffd94d;color:#ffd94d;border-radius:999px;padding:4px 18px;min-width:170px;text-align:center}
+.cfgRow.capturing{background:linear-gradient(180deg,#ff3e7a,#b3124f)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<div class="spot" style="left:90px"></div><div class="spot" style="left:545px;animation-delay:1.2s"></div><div class="spot" style="right:90px;animation-delay:2.1s"></div>
+<div class="bulbs" id="bulbs"></div>
+<header>
+  <div class="logo">TRIVIA <span>SHOW</span> WEB</div>
+  <div class="hbtn">
+    <div class="bank" id="bankLabel">🏦 Banco: 0</div>
+    <button class="small" id="muteBtn" data-focus>🔊 M</button>
+    <button class="small" id="fsBtn" data-focus>⛶ F</button>
+  </div>
+</header>
+
+<!-- MENÚ -->
+<section class="screen active" id="screen-menu">
+  <div class="menuGrid">
+    <div>
+      <h1 class="title">TRIVIA<br><span>SHOW</span> WEB</h1>
+      <p class="sub">El concurso de las cintas y las pirañas: reparte tus <b>40 lingotes de oro</b> entre las 4 respuestas. Solo se salvan los de la respuesta correcta… el resto, ¡a la piscina! 🐟</p>
+      <div class="menuBtns">
+        <div class="playersRow">
+          <span>Jugadores:</span>
+          <button class="small" id="pMinus" data-focus>−</button>
+          <span class="pnum" id="pNum">1</span>
+          <button class="small" id="pPlus" data-focus>+</button>
+          <span id="pMode" style="color:#bda8ff">Solo (teclado o mando)</span>
+        </div>
+        <button class="gold" id="playBtn" data-focus>▶ ¡A JUGAR! (10 preguntas)</button>
+        <button id="shopBtn" data-focus>🛍️ Tienda de trajes</button>
+        <button id="helpBtn" data-focus>🎮 Controles (teclado y mando)</button>
+        <button id="cfgBtn" data-focus>🕹️ Configurar mando (cualquiera)</button>
+      </div>
+      <div class="padStatus" id="padStatus">🎮 Sin mando detectado. Conecta uno y pulsa cualquier botón.</div>
+    </div>
+    <div class="stageCard">
+      <div style="font-weight:900;font-size:20px;color:#ffd94d">TU CONCURSANTE</div>
+      <div class="avatarBox" id="menuAvatar"></div>
+      <div class="pile" id="menuPile"></div>
+      <div style="font-weight:800;margin-top:6px">Tu montaña de oro te espera</div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORÍA -->
+<section class="screen" id="screen-category">
+  <h2 class="big" id="catTitle">Elige categoría</h2>
+  <div class="centerNote" id="catNote">Pregunta 1 de 10 · Tienes 40 lingotes</div>
+  <div style="text-align:center" id="specialTagWrap"></div>
+  <div class="catGrid" id="catGrid"></div>
+  <div class="audience" id="audienceCat"></div>
+  <p class="hint">Flechas / WASD o mando para moverte · <kbd>Enter</kbd> / botón A para elegir · teclas 1-4 directas</p>
+</section>
+
+<!-- PREGUNTA / REPARTO -->
+<section class="screen" id="screen-bet">
+  <div class="betTop">
+    <span class="pill" id="qPill">Pregunta 1/10</span>
+    <span class="pill mod" id="modPill" style="display:none"></span>
+    <div class="timerWrap"><div id="timerBar"></div></div>
+    <span id="timerNum">45s</span>
+  </div>
+  <div class="presenter">
+    <div id="presenterAvatar"></div>
+    <div><div id="qCat">Categoría</div><div id="qText">Pregunta…</div></div>
+  </div>
+  <div class="belts" id="belts"></div>
+  <div class="betBottom">
+    <div class="unallocBox"><div class="pile" id="unallocPile" style="min-height:30px;max-width:150px"></div>
+      <div><div id="unallocNum">40</div><div style="font-size:13px;font-weight:800;color:#bda8ff">SIN REPARTIR</div></div></div>
+    <div class="pool" id="pool"><div class="wave"></div></div>
+    <button class="gold" id="confirmBtn" data-focus>✔ CONFIRMAR</button>
+  </div>
+  <div id="revealPanel"><div id="revealText"></div><button class="gold" id="nextBtn" data-focus>Siguiente ▶</button></div>
+  <p class="hint" id="betHint">←→ cinta · Q/E quitar/poner 1 · Shift+Q/E de 5 en 5 · Enter confirmar · Esc pausa · M silencio</p>
+</section>
+
+<!-- TIENDA -->
+<section class="screen" id="screen-shop">
+  <h2 class="big">🛍️ Tienda del plató</h2>
+  <div class="centerNote">Gasta el oro de tu banco en trajes y sombreros. Se guarda para siempre en este navegador/PC.</div>
+  <div class="shopGrid">
+    <div class="stageCard"><div class="avatarBox" id="shopAvatar" style="height:280px"></div>
+      <div class="bank" id="shopBank" style="display:inline-block;margin-top:8px">🏦 Banco: 0</div>
+      <div style="margin-top:14px"><button id="shopBack" data-focus>◀ Volver</button></div></div>
+    <div class="items" id="shopItems"></div>
+  </div>
+</section>
+
+<!-- AYUDA -->
+<section class="screen" id="screen-help">
+  <h2 class="big">🎮 Controles</h2>
+  <div class="centerNote">Todo el juego se puede jugar solo con teclado o solo con mando.</div>
+  <div class="helpGrid">
+    <div class="card"><h3 style="color:#ffd94d;margin-bottom:8px">⌨️ Teclado (Jugador 1)</h3>
+      <kbd>←→↑↓</kbd> o <kbd>WASD</kbd> mover cursor / menús<br>
+      <kbd>1</kbd>-<kbd>4</kbd> ir directo a una cinta<br>
+      <kbd>Q</kbd> quitar 1 lingote · <kbd>E</kbd> poner 1<br>
+      <kbd>Shift</kbd>+<kbd>Q</kbd>/<kbd>E</kbd> de 5 en 5<br>
+      <kbd>Enter</kbd> confirmar / elegir<br>
+      <kbd>Esc</kbd> pausa · <kbd>F</kbd> pantalla completa · <kbd>M</kbd> silencio<br>
+      Ratón / toque: botones + y − de cada cinta</div>
+    <div class="card"><h3 style="color:#ffd94d;margin-bottom:8px">🎮 Mando (Gamepad)</h3>
+      Stick izquierdo / cruceta: mover<br>
+      <b>A</b> poner 1 lingote / elegir en menús<br>
+      <b>B</b> quitar 1 · <b>X</b> quitar 5 · <b>Y</b> poner 5<br>
+      <b>LB / RB</b> cambiar de cinta<br>
+      <b>Start</b> confirmar (si todo está repartido) / pausa<br>
+      En cooperativo: P1 teclado, P2-P4 con mandos (se pueden mezclar familias).<br>
+      En solitario, un mando controla al Jugador 1.<br>
+      <b>Familias:</b> Xbox One/Series (A/B/X/Y), PlayStation DualShock 4 y DualSense (✕/○/□/△),
+      Switch Pro y Joy-Con (B/A/Y/X: ojo, A y B van al revés que en Xbox), 8BitDo y genéricos USB/Bluetooth.<br>
+      ¿Mando raro o no estándar? Ve a <b>«Configurar mando»</b> en el menú y asigna cada acción pulsando el botón que quieras. Se guarda por mando.</div>
+  </div>
+  <div id="helpPads" style="margin-top:16px;font-size:17px;color:#bda8ff;text-align:center;line-height:1.6"></div>
+  <div style="text-align:center;margin-top:14px"><button class="gold" id="helpBack" data-focus>◀ Volver al menú</button></div>
+</section>
+
+<!-- CONFIGURAR MANDO -->
+<section class="screen" id="screen-config">
+  <h2 class="big">🕹️ Configurar mando</h2>
+  <div class="centerNote" id="cfgNote" style="margin:4px 0 12px;font-size:17px">Conecta un mando y pulsa cualquier botón. Luego elige una acción y pulsa el botón que quieras asignarle. Se guarda en este navegador/PC para ese mando.</div>
+  <div style="max-width:820px;margin:0 auto" id="cfgRows"></div>
+  <div id="cfgPads" style="text-align:center;color:#bda8ff;font-size:16px;margin:10px 0;line-height:1.6"></div>
+  <div style="display:flex;gap:14px;justify-content:center">
+    <button id="cfgReset" data-focus>↺ Restablecer mandos</button>
+    <button class="gold" id="cfgBack" data-focus>◀ Volver</button>
+  </div>
+</section>
+
+<!-- FIN -->
+<section class="screen" id="screen-end">
+  <div class="endBox">
+    <h2 class="big" id="endTitle">¡Fin del concurso!</h2>
+    <p class="centerNote" id="endNote"></p>
+    <div class="finalGold" id="endGold">0 🪙</div>
+    <p class="centerNote" id="endBank"></p>
+    <div style="display:flex;gap:16px;justify-content:center;margin-top:18px">
+      <button class="gold" id="againBtn" data-focus>▶ Jugar otra vez</button>
+      <button id="endShopBtn" data-focus>🛍️ Ir a la tienda</button>
+      <button id="endMenuBtn" data-focus>Menú</button>
+    </div>
+  </div>
+  <div class="audience" id="audienceEnd"></div>
+</section>
+
+<div class="overlay" id="pauseOverlay"><div class="box">
+  <h2>⏸ Pausa</h2><p>El plató te espera. Las pirañas también.</p>
+  <div style="display:flex;gap:14px;justify-content:center;margin-top:24px">
+    <button class="gold" id="resumeBtn" data-focus>▶ Seguir</button>
+    <button id="quitBtn" data-focus>Abandonar partida</button>
+  </div></div></div>
+
+<div class="overlay" id="bannerOverlay"><div class="box">
+  <h2 id="bannerTitle">¡RONDA ESPECIAL!</h2><p id="bannerText"></p>
+</div></div>
+
+<div id="toast"></div>
+</div></div>
+<script>
+"use strict";
+const QUESTIONS = [{"c": "Videojuegos", "q": "¿Qué material se usa para hacer una mesa de crafteo en Minecraft?", "a": ["Madera", "Piedra", "Hierro", "Arena"]}, {"c": "Videojuegos", "q": "¿Cómo se llama el personaje verde que explota al acercarse en Minecraft?", "a": ["Creeper", "Zombie", "Esqueleto", "Enderman"]}, {"c": "Videojuegos", "q": "¿En qué dimensión vive el dragón final de Minecraft?", "a": ["El End", "El Nether", "El Overworld", "La Ciudad Antigua"]}, {"c": "Videojuegos", "q": "¿Qué fontanero protagoniza los juegos de Nintendo con gorra roja?", "a": ["Mario", "Luigi", "Wario", "Toad"]}, {"c": "Videojuegos", "q": "¿Cómo se llama el héroe de la saga The Legend of Zelda?", "a": ["Link", "Zelda", "Ganondorf", "Epona"]}, {"c": "Videojuegos", "q": "¿De qué tipo es Pikachu?", "a": ["Eléctrico", "Fuego", "Agua", "Planta"]}, {"c": "Videojuegos", "q": "¿Qué animal es Sonic?", "a": ["Un erizo", "Un zorro", "Un conejo", "Un gato"]}, {"c": "Videojuegos", "q": "En Tetris, ¿qué pasa al completar una línea horizontal?", "a": ["Desaparece", "Sube de nivel al instante", "Se congela", "Se duplica"]}, {"c": "Videojuegos", "q": "¿Qué comen los fantasmas en Pac-Man cuando Pac-Man come una bola grande?", "a": ["Se vuelven vulnerables", "Se hacen gigantes", "Desaparecen para siempre", "Se teletransportan"]}, {"c": "Videojuegos", "q": "En Among Us, ¿quién sabotea la nave en secreto?", "a": ["El impostor", "El capitán", "El médico", "El ingeniero jefe"]}, {"c": "Videojuegos", "q": "¿Cuántos jugadores forman un equipo en un partido de fútbol en EA Sports FC?", "a": ["11", "9", "10", "12"]}, {"c": "Videojuegos", "q": "¿Cómo se llama el brujo protagonista de The Witcher?", "a": ["Geralt de Rivia", "Yennefer", "Triss", "Vesemir"]}, {"c": "Videojuegos", "q": "¿Quién es el protagonista con armadura verde de Halo?", "a": ["Jefe Maestro", "Cortana", "Arbiter", "Sargento Johnson"]}, {"c": "Videojuegos", "q": "¿Cómo se llama el dios de la guerra de la saga God of War?", "a": ["Kratos", "Ares", "Zeus", "Hades"]}, {"c": "Videojuegos", "q": "En Portal, ¿qué crea la pistola protagonista?", "a": ["Portales", "Láseres", "Cubos", "Torretas"]}, {"c": "Videojuegos", "q": "¿Qué consola de Nintendo se puede usar en la tele y como portátil?", "a": ["Nintendo Switch", "Wii U", "GameCube", "Nintendo 64"]}, {"c": "Videojuegos", "q": "¿En qué año salió Minecraft en su versión completa 1.0?", "a": ["2011", "2009", "2013", "2015"]}, {"c": "Videojuegos", "q": "¿Qué bloque de Minecraft sirve para dormir y fijar el punto de aparición?", "a": ["La cama", "La mesa de crafteo", "El horno", "El yunque"]}, {"c": "Videojuegos", "q": "¿Cómo se llama el erizo rival negro y rojo de Sonic?", "a": ["Shadow", "Knuckles", "Tails", "Silver"]}, {"c": "Videojuegos", "q": "En Pokémon, ¿qué tipo es fuerte contra el tipo Agua?", "a": ["Planta", "Fuego", "Tierra", "Roca"]}, {"c": "Videojuegos", "q": "¿Qué objeto de Minecraft permite volar planeando?", "a": ["Élitros", "Botas de cuero", "Capa de invisibilidad", "Cohete de fuegos artificiales"]}, {"c": "Videojuegos", "q": "¿Quién creó Minecraft originalmente?", "a": ["Markus Persson", "Hideo Kojima", "Shigeru Miyamoto", "Gabe Newell"]}, {"c": "Videojuegos", "q": "En Fortnite, ¿cómo se llama la zona que se va cerrando?", "a": ["La tormenta", "El círculo de fuego", "La niebla", "El vacío"]}, {"c": "Videojuegos", "q": "¿Qué herramienta se usa en Minecraft para minar obsidiana?", "a": ["Pico de diamante o netherita", "Pico de madera", "Pala de piedra", "Hacha de hierro"]}, {"c": "Videojuegos", "q": "¿Cómo se llama el villano principal de Mario?", "a": ["Bowser", "Donkey Kong", "Boo", "Kamek"]}, {"c": "Videojuegos", "q": "En Roblox, ¿qué moneda se usa dentro de la plataforma?", "a": ["Robux", "V-Bucks", "Minecoins", "Estrellas"]}, {"c": "Ciencia", "q": "¿Cuál es la fórmula química del agua?", "a": ["H2O", "CO2", "O2", "H2SO4"]}, {"c": "Ciencia", "q": "¿Qué planeta es conocido como el planeta rojo?", "a": ["Marte", "Venus", "Júpiter", "Mercurio"]}, {"c": "Ciencia", "q": "¿Cuál es el planeta más grande del sistema solar?", "a": ["Júpiter", "Saturno", "Neptuno", "La Tierra"]}, {"c": "Ciencia", "q": "¿Qué planeta está más cerca del Sol?", "a": ["Mercurio", "Venus", "Marte", "La Tierra"]}, {"c": "Ciencia", "q": "¿A qué temperatura hierve el agua al nivel del mar?", "a": ["100 °C", "90 °C", "80 °C", "120 °C"]}, {"c": "Ciencia", "q": "¿Cuál es el símbolo químico del oro?", "a": ["Au", "Ag", "Fe", "Pb"]}, {"c": "Ciencia", "q": "¿Cuál es el símbolo químico del hierro?", "a": ["Fe", "Ir", "Hi", "Fr"]}, {"c": "Ciencia", "q": "¿Qué gas necesitamos para respirar?", "a": ["Oxígeno", "Nitrógeno", "Dióxido de carbono", "Helio"]}, {"c": "Ciencia", "q": "¿Qué fuerza nos mantiene pegados al suelo?", "a": ["La gravedad", "El magnetismo", "La fricción", "La inercia"]}, {"c": "Ciencia", "q": "¿Cómo se llama la parte de la célula que produce energía?", "a": ["Mitocondria", "Núcleo", "Ribosoma", "Vacuola"]}, {"c": "Ciencia", "q": "¿Qué órgano es el más grande del cuerpo humano?", "a": ["La piel", "El hígado", "El corazón", "El pulmón"]}, {"c": "Ciencia", "q": "¿Cuál es el hueso más largo del cuerpo humano?", "a": ["El fémur", "La tibia", "El húmero", "El radio"]}, {"c": "Ciencia", "q": "¿Qué proceso usan las plantas para fabricar su alimento con luz?", "a": ["Fotosíntesis", "Respiración", "Fermentación", "Evaporación"]}, {"c": "Ciencia", "q": "¿Cuántos lados tiene un hexágono?", "a": ["6", "5", "7", "8"]}, {"c": "Ciencia", "q": "¿Cuánto es 15 × 4?", "a": ["60", "45", "55", "75"]}, {"c": "Ciencia", "q": "¿Cuánto es 144 ÷ 12?", "a": ["12", "11", "14", "16"]}, {"c": "Ciencia", "q": "¿Qué unidad se usa para medir la fuerza?", "a": ["Newton", "Julio", "Vatio", "Pascal"]}, {"c": "Ciencia", "q": "¿Qué parte del átomo tiene carga negativa?", "a": ["El electrón", "El protón", "El neutrón", "El núcleo"]}, {"c": "Ciencia", "q": "¿Cómo se llama el satélite natural de la Tierra?", "a": ["La Luna", "Titán", "Europa", "Fobos"]}, {"c": "Ciencia", "q": "¿Qué científico formuló la ley de la gravitación universal?", "a": ["Isaac Newton", "Albert Einstein", "Galileo Galilei", "Niels Bohr"]}, {"c": "Ciencia", "q": "¿Qué gas hace que los globos floten y da voz aguda?", "a": ["Helio", "Oxígeno", "Argón", "Metano"]}, {"c": "Ciencia", "q": "¿Cuántos minutos tiene un día completo?", "a": ["1.440", "1.200", "1.600", "2.400"]}, {"c": "Ciencia", "q": "¿Qué instrumento mide la temperatura?", "a": ["Termómetro", "Barómetro", "Higrómetro", "Altímetro"]}, {"c": "Ciencia", "q": "¿Cuál es el metal líquido a temperatura ambiente más conocido?", "a": ["Mercurio", "Plomo", "Estaño", "Aluminio"]}, {"c": "Ciencia", "q": "¿Qué capa de la Tierra pisamos?", "a": ["La corteza", "El manto", "El núcleo externo", "El núcleo interno"]}, {"c": "Ciencia", "q": "¿Cuánto es la raíz cuadrada de 81?", "a": ["9", "8", "7", "11"]}, {"c": "Geografía", "q": "¿Cuál es el río más largo de España?", "a": ["El Tajo", "El Ebro", "El Duero", "El Guadalquivir"]}, {"c": "Geografía", "q": "¿Qué océano baña la costa oeste de España?", "a": ["Atlántico", "Pacífico", "Índico", "Ártico"]}, {"c": "Geografía", "q": "¿Cuál es la montaña más alta de España?", "a": ["El Teide", "El Mulhacén", "El Aneto", "El Almanzor"]}, {"c": "Geografía", "q": "¿En qué continente está el desierto del Sahara?", "a": ["África", "Asia", "Oceanía", "América"]}, {"c": "Geografía", "q": "¿Cuál es el país más grande del mundo por superficie?", "a": ["Rusia", "Canadá", "China", "Estados Unidos"]}, {"c": "Geografía", "q": "¿Qué estrecho separa España de Marruecos?", "a": ["Estrecho de Gibraltar", "Canal de la Mancha", "Estrecho de Bering", "Canal de Suez"]}, {"c": "Geografía", "q": "¿Cuál es la isla más grande de España?", "a": ["Mallorca", "Tenerife", "Gran Canaria", "Menorca"]}, {"c": "Geografía", "q": "¿Qué cordillera separa España de Francia?", "a": ["Los Pirineos", "Los Alpes", "Los Andes", "El Atlas"]}, {"c": "Geografía", "q": "¿Cuál es el desierto cálido más grande del mundo?", "a": ["El Sahara", "El Gobi", "El Kalahari", "Atacama"]}, {"c": "Geografía", "q": "¿En qué país está la ciudad de Sídney?", "a": ["Australia", "Nueva Zelanda", "Canadá", "Sudáfrica"]}, {"c": "Historia", "q": "¿En qué año terminó la Segunda Guerra Mundial?", "a": ["1945", "1939", "1941", "1950"]}, {"c": "Historia", "q": "¿En qué año llegó el ser humano a la Luna por primera vez?", "a": ["1969", "1959", "1975", "1981"]}, {"c": "Historia", "q": "¿En qué año cayó el Muro de Berlín?", "a": ["1989", "1979", "1991", "1985"]}, {"c": "Historia", "q": "¿Quién fue el primer presidente de Estados Unidos?", "a": ["George Washington", "Abraham Lincoln", "Thomas Jefferson", "John Adams"]}, {"c": "Historia", "q": "¿En qué año llegó Colón a América?", "a": ["1492", "1453", "1500", "1519"]}, {"c": "Historia", "q": "¿En qué año comenzó la Revolución francesa?", "a": ["1789", "1689", "1889", "1799"]}, {"c": "Historia", "q": "¿En qué año se hundió el Titanic?", "a": ["1912", "1905", "1918", "1929"]}, {"c": "Historia", "q": "¿Quién inventó la imprenta de tipos móviles en Europa?", "a": ["Johannes Gutenberg", "Leonardo da Vinci", "Isaac Newton", "Galileo Galilei"]}, {"c": "Historia", "q": "¿Qué civilización construyó las pirámides de Giza?", "a": ["La egipcia", "La romana", "La maya", "La griega"]}, {"c": "Historia", "q": "¿Qué imperio tenía su capital en Roma?", "a": ["El Imperio romano", "El Imperio otomano", "El Imperio persa", "El Imperio mongol"]}, {"c": "Historia", "q": "¿Quién pintó la Capilla Sixtina?", "a": ["Miguel Ángel", "Rafael", "Donatello", "Botticelli"]}, {"c": "Historia", "q": "¿En qué siglo vivió Cervantes?", "a": ["Siglos XVI y XVII", "Siglo XV", "Siglo XVIII", "Siglo XIX"]}, {"c": "Historia", "q": "¿Qué guerra civil española comenzó en 1936?", "a": ["La Guerra Civil española", "La Guerra de Independencia", "La Primera Guerra Carlista", "La Guerra de Cuba"]}, {"c": "Historia", "q": "¿Quién fue el primer hombre en pisar la Luna?", "a": ["Neil Armstrong", "Buzz Aldrin", "Yuri Gagarin", "Michael Collins"]}, {"c": "Historia", "q": "¿Qué país lanzó el primer satélite artificial, el Sputnik 1?", "a": ["La Unión Soviética", "Estados Unidos", "China", "Reino Unido"]}, {"c": "Historia", "q": "¿En qué año se firmó la Constitución española actual?", "a": ["1978", "1975", "1982", "1969"]}, {"c": "Historia", "q": "¿Qué reina egipcia es famosa por su relación con Marco Antonio?", "a": ["Cleopatra", "Nefertiti", "Hatshepsut", "Isis"]}, {"c": "Historia", "q": "¿Qué explorador completó la primera vuelta al mundo tras la muerte de Magallanes?", "a": ["Juan Sebastián Elcano", "Cristóbal Colón", "Hernán Cortés", "Vasco da Gama"]}, {"c": "Historia", "q": "¿En qué año empezó la Primera Guerra Mundial?", "a": ["1914", "1918", "1905", "1939"]}, {"c": "Historia", "q": "¿Qué civilización construyó Machu Picchu?", "a": ["La inca", "La azteca", "La maya", "La olmeca"]}, {"c": "Historia", "q": "¿Quién fue el dictador de Alemania durante la Segunda Guerra Mundial?", "a": ["Adolf Hitler", "Benito Mussolini", "Francisco Franco", "Iósif Stalin"]}, {"c": "Historia", "q": "¿Qué barco llevó a los peregrinos ingleses a América en 1620?", "a": ["Mayflower", "Santa María", "Endeavour", "Beagle"]}, {"c": "Historia", "q": "¿En qué año se abolió la esclavitud en Estados Unidos con la 13ª enmienda?", "a": ["1865", "1776", "1808", "1900"]}, {"c": "Historia", "q": "¿Qué antigua ciudad fue destruida por la erupción del Vesubio en el año 79?", "a": ["Pompeya", "Atenas", "Cartago", "Troya"]}, {"c": "Historia", "q": "¿Quién escribió la teoría de la evolución por selección natural?", "a": ["Charles Darwin", "Gregor Mendel", "Louis Pasteur", "Alfred Wallace"]}, {"c": "Historia", "q": "¿En qué año cayó el Imperio romano de Occidente?", "a": ["476", "395", "1453", "800"]}, {"c": "Deporte", "q": "¿Cuántos jugadores de un equipo de fútbol juegan a la vez en el campo?", "a": ["11", "10", "9", "12"]}, {"c": "Deporte", "q": "¿Cada cuántos años se celebran los Juegos Olímpicos de verano?", "a": ["Cada 4 años", "Cada 2 años", "Cada 3 años", "Cada 5 años"]}, {"c": "Deporte", "q": "¿Cuántos anillos tiene el símbolo olímpico?", "a": ["5", "4", "6", "7"]}, {"c": "Deporte", "q": "¿Cuántos kilómetros tiene aproximadamente un maratón?", "a": ["42 km", "26 km", "32 km", "50 km"]}, {"c": "Deporte", "q": "En baloncesto, ¿cuántos puntos vale un tiro desde más allá del arco?", "a": ["3", "2", "4", "5"]}, {"c": "Deporte", "q": "¿Sobre qué superficie se juega Wimbledon?", "a": ["Hierba", "Tierra batida", "Pista dura", "Moqueta"]}, {"c": "Deporte", "q": "¿De qué país es Lionel Messi?", "a": ["Argentina", "España", "Brasil", "Uruguay"]}, {"c": "Deporte", "q": "¿De qué país es Cristiano Ronaldo?", "a": ["Portugal", "España", "Brasil", "Italia"]}, {"c": "Deporte", "q": "¿En qué deporte se usa un bate y una pelota pequeña dura?", "a": ["Béisbol", "Críquet", "Hockey", "Lacrosse"]}, {"c": "Deporte", "q": "¿Cuántos sets hay que ganar como mínimo en un partido de tenis al mejor de cinco?", "a": ["3", "2", "4", "5"]}, {"c": "Deporte", "q": "¿Qué color de maillot lleva el líder del Tour de Francia?", "a": ["Amarillo", "Verde", "Rojo", "Blanco"]}, {"c": "Deporte", "q": "¿Cuántos hoyos tiene un campo de golf reglamentario completo?", "a": ["18", "9", "12", "24"]}, {"c": "Deporte", "q": "En natación, ¿qué estilo se nada de espaldas?", "a": ["Espalda", "Mariposa", "Braza", "Crol"]}, {"c": "Deporte", "q": "¿Qué país ha ganado más Mundiales de fútbol masculinos?", "a": ["Brasil", "Alemania", "Argentina", "Italia"]}, {"c": "Deporte", "q": "¿Cómo se llama el estadio del Real Madrid?", "a": ["Santiago Bernabéu", "Camp Nou", "Metropolitano", "San Mamés"]}, {"c": "Deporte", "q": "¿Cómo se llama el estadio del FC Barcelona?", "a": ["Camp Nou", "Santiago Bernabéu", "Mestalla", "Ramón Sánchez-Pizjuán"]}, {"c": "Deporte", "q": "En judo, ¿qué cinturón es el de mayor rango entre estos?", "a": ["Negro", "Marrón", "Azul", "Verde"]}, {"c": "Deporte", "q": "¿Cuántos minutos dura un partido de fútbol reglamentario sin prórroga?", "a": ["90", "80", "100", "120"]}, {"c": "Deporte", "q": "¿Qué deporte se juega con una red alta y se golpea el balón con las manos?", "a": ["Voleibol", "Balonmano", "Waterpolo", "Rugby"]}, {"c": "Deporte", "q": "En Fórmula 1, ¿qué bandera indica el final de la carrera?", "a": ["A cuadros", "Verde", "Amarilla", "Roja"]}, {"c": "Deporte", "q": "¿Cuántos jugadores de baloncesto de un equipo hay en la pista?", "a": ["5", "6", "4", "7"]}, {"c": "Deporte", "q": "¿En qué ciudad se celebraron los Juegos Olímpicos de 1992 en España?", "a": ["Barcelona", "Madrid", "Sevilla", "Valencia"]}, {"c": "Deporte", "q": "¿Qué arte marcial coreana se centra en patadas?", "a": ["Taekwondo", "Judo", "Aikido", "Kárate"]}, {"c": "Deporte", "q": "En rugby, ¿cuántos puntos vale un ensayo?", "a": ["5", "3", "7", "2"]}, {"c": "Deporte", "q": "¿Qué instrumento se usa para golpear la bola en golf?", "a": ["El palo", "La raqueta", "El bate", "El stick"]}, {"c": "Deporte", "q": "¿Cómo se llama la prueba reina de velocidad en atletismo?", "a": ["100 metros lisos", "Maratón", "Salto de longitud", "Lanzamiento de peso"]}, {"c": "Cine y series", "q": "¿Quién dirigió Titanic (1997)?", "a": ["James Cameron", "Steven Spielberg", "Christopher Nolan", "Ridley Scott"]}, {"c": "Cine y series", "q": "¿Cómo se llama el villano de negro de Star Wars?", "a": ["Darth Vader", "Darth Maul", "Kylo Ren", "El Emperador"]}, {"c": "Cine y series", "q": "¿A qué casa de Hogwarts pertenece Harry Potter?", "a": ["Gryffindor", "Slytherin", "Hufflepuff", "Ravenclaw"]}, {"c": "Cine y series", "q": "¿Quién lleva el Anillo Único en El Señor de los Anillos?", "a": ["Frodo Bolsón", "Sam Gamyi", "Gandalf", "Aragorn"]}, {"c": "Cine y series", "q": "¿Cómo se llama el protagonista de Matrix?", "a": ["Neo", "Morpheo", "Trinity", "Smith"]}, {"c": "Cine y series", "q": "¿Cómo se llama el vaquero de Toy Story?", "a": ["Woody", "Buzz Lightyear", "Rex", "Slinky"]}, {"c": "Cine y series", "q": "¿Qué tipo de criatura es Shrek?", "a": ["Un ogro", "Un troll", "Un gigante", "Un goblin"]}, {"c": "Cine y series", "q": "¿Quién es el payaso villano de It?", "a": ["Pennywise", "Joker", "Art", "Krusty"]}, {"c": "Cine y series", "q": "¿En qué ciudad ficticia vive Batman?", "a": ["Gotham", "Metrópolis", "Central City", "Star City"]}, {"c": "Cine y series", "q": "¿Cómo se llama el pez payaso protagonista de Buscando a Nemo?", "a": ["Nemo", "Marlin", "Dory", "Bruce"]}, {"c": "Cine y series", "q": "¿Quién interpreta a Jack en Titanic?", "a": ["Leonardo DiCaprio", "Brad Pitt", "Tom Cruise", "Matt Damon"]}, {"c": "Cine y series", "q": "¿Qué saga tiene a un arqueólogo con sombrero y látigo?", "a": ["Indiana Jones", "La Momia", "Tomb Raider", "El Código Da Vinci"]}, {"c": "Cine y series", "q": "¿Cómo se llama la princesa de hielo de Frozen?", "a": ["Elsa", "Anna", "Moana", "Rapunzel"]}, {"c": "Cine y series", "q": "En Stranger Things, ¿cómo se llama el mundo paralelo?", "a": ["El Mundo del Revés", "El Inframundo", "La Dimensión X", "El Vacío"]}, {"c": "Cine y series", "q": "¿Quién es el mago anciano de El Señor de los Anillos?", "a": ["Gandalf", "Saruman", "Radagast", "Elrond"]}, {"c": "Cine y series", "q": "¿Qué película de Pixar trata de emociones dentro de la cabeza de una niña?", "a": ["Del revés (Inside Out)", "Coco", "Up", "Soul"]}, {"c": "Cine y series", "q": "¿Cómo se llama el robot protagonista de WALL·E?", "a": ["WALL·E", "EVA", "R2-D2", "C-3PO"]}, {"c": "Cine y series", "q": "¿En qué serie aparece un profesor que fabrica metanfetamina?", "a": ["Breaking Bad", "Narcos", "Ozark", "Peaky Blinders"]}, {"c": "Cine y series", "q": "¿Quién es el capitán del barco en Piratas del Caribe?", "a": ["Jack Sparrow", "Barbossa", "Davy Jones", "Will Turner"]}, {"c": "Cine y series", "q": "¿Qué director hizo Jurassic Park?", "a": ["Steven Spielberg", "James Cameron", "Peter Jackson", "Tim Burton"]}, {"c": "Cine y series", "q": "¿Cómo se llama la escuela de magia de Harry Potter?", "a": ["Hogwarts", "Beauxbatons", "Durmstrang", "Ilvermorny"]}, {"c": "Cine y series", "q": "En Los Simpson, ¿cómo se llama el padre de familia?", "a": ["Homer", "Bart", "Ned", "Milhouse"]}, {"c": "Cine y series", "q": "¿Qué personaje de Marvel lleva un escudo de vibranium?", "a": ["Capitán América", "Iron Man", "Thor", "Hulk"]}, {"c": "Cine y series", "q": "¿Cómo se llama el león protagonista de El Rey León?", "a": ["Simba", "Mufasa", "Scar", "Timón"]}, {"c": "Cine y series", "q": "¿En qué película un niño se queda solo en casa en Navidad?", "a": ["Solo en casa", "Elf", "Grinch", "Polar Express"]}, {"c": "Cine y series", "q": "¿Quién canta «Libre soy» en Frozen en la versión original en inglés?", "a": ["Idina Menzel", "Kristen Bell", "Ariana Grande", "Taylor Swift"]}, {"c": "Música", "q": "¿De qué ciudad inglesa eran The Beatles?", "a": ["Liverpool", "Londres", "Mánchester", "Birmingham"]}, {"c": "Música", "q": "¿Qué compositor se quedó sordo y siguió componiendo?", "a": ["Beethoven", "Mozart", "Bach", "Chopin"]}, {"c": "Música", "q": "¿Cuántas cuerdas tiene una guitarra clásica?", "a": ["6", "4", "5", "7"]}, {"c": "Música", "q": "¿Cuántas teclas tiene un piano estándar?", "a": ["88", "76", "96", "104"]}, {"c": "Música", "q": "¿Quién fue el cantante de Queen?", "a": ["Freddie Mercury", "Brian May", "Roger Taylor", "John Deacon"]}, {"c": "Música", "q": "¿A quién se conoce como el Rey del Pop?", "a": ["Michael Jackson", "Elvis Presley", "Prince", "Justin Bieber"]}, {"c": "Música", "q": "¿Qué instrumento tiene 4 cuerdas y se toca con arco en la orquesta, el más agudo?", "a": ["El violín", "La viola", "El violonchelo", "El contrabajo"]}, {"c": "Música", "q": "¿Quién compuso la Novena Sinfonía con el Himno a la Alegría?", "a": ["Beethoven", "Haydn", "Mozart", "Schubert"]}, {"c": "Música", "q": "¿Qué género musical nació en Jamaica?", "a": ["Reggae", "Salsa", "Tango", "Flamenco"]}, {"c": "Música", "q": "¿Cómo se llama el cantante de «Despacito»?", "a": ["Luis Fonsi", "Enrique Iglesias", "Ricky Martin", "Shakira"]}, {"c": "Música", "q": "¿Qué grupo español cantó «La raja de tu falda»?", "a": ["Estopa", "Melendi", "El Canto del Loco", "La Oreja de Van Gogh"]}, {"c": "Música", "q": "¿Cuántas cuerdas tiene un bajo eléctrico estándar?", "a": ["4", "5", "6", "3"]}, {"c": "Música", "q": "¿Qué nota sigue al Do en la escala mayor?", "a": ["Re", "Mi", "Si", "La"]}, {"c": "Música", "q": "¿Quién es la cantante de «Hips Don't Lie»?", "a": ["Shakira", "Jennifer Lopez", "Beyoncé", "Rihanna"]}, {"c": "Música", "q": "¿Qué instrumento de viento metal tiene tres pistones y es agudo?", "a": ["La trompeta", "El trombón", "La tuba", "La trompa"]}, {"c": "Música", "q": "¿De qué país es el tango?", "a": ["Argentina", "Brasil", "México", "Cuba"]}, {"c": "Música", "q": "¿Quién compuso «Las cuatro estaciones»?", "a": ["Vivaldi", "Bach", "Händel", "Telemann"]}, {"c": "Música", "q": "¿Qué banda cantó «Bohemian Rhapsody»?", "a": ["Queen", "ABBA", "Led Zeppelin", "Pink Floyd"]}, {"c": "Música", "q": "¿Cómo se llama la voz femenina más aguda en ópera?", "a": ["Soprano", "Contralto", "Mezzosoprano", "Tenor"]}, {"c": "Música", "q": "¿Qué DJ francés es conocido por «Titanium» con Sia?", "a": ["David Guetta", "Calvin Harris", "Avicii", "Martin Garrix"]}, {"c": "Música", "q": "¿Cuántos miembros tenía The Beatles en su formación clásica?", "a": ["4", "3", "5", "6"]}, {"c": "Música", "q": "¿Qué instrumento se toca soplando y moviendo una vara?", "a": ["El trombón", "La flauta", "El clarinete", "El oboe"]}, {"c": "Música", "q": "¿Quién cantó «Imagine»?", "a": ["John Lennon", "Paul McCartney", "Bob Dylan", "Elton John"]}, {"c": "Música", "q": "¿Qué género es típico de Andalucía con guitarra y palmas?", "a": ["Flamenco", "Fado", "Jota", "Sardana"]}, {"c": "Música", "q": "¿Cómo se llama el festival de música electrónica de Bélgica muy famoso?", "a": ["Tomorrowland", "Coachella", "Glastonbury", "Primavera Sound"]}, {"c": "Música", "q": "¿Qué cantante española ganó Eurovisión en 1968 con «La, la, la»?", "a": ["Massiel", "Karina", "Salomé", "Conchita Bautista"]}, {"c": "Naturaleza", "q": "¿Cuál es el mamífero más grande del mundo?", "a": ["La ballena azul", "El elefante africano", "La jirafa", "El hipopótamo"]}, {"c": "Naturaleza", "q": "¿Cuál es el animal terrestre más rápido?", "a": ["El guepardo", "El león", "El caballo", "La gacela"]}, {"c": "Naturaleza", "q": "¿Qué ave no vuela y vive en la Antártida?", "a": ["El pingüino", "El avestruz", "El kiwi", "El emú"]}, {"c": "Naturaleza", "q": "¿Qué come principalmente un koala?", "a": ["Hojas de eucalipto", "Bambú", "Hierba", "Insectos"]}, {"c": "Naturaleza", "q": "¿Qué come principalmente un panda gigante?", "a": ["Bambú", "Eucalipto", "Pescado", "Fruta"]}, {"c": "Naturaleza", "q": "¿Cuántas patas tiene una araña?", "a": ["8", "6", "10", "12"]}, {"c": "Naturaleza", "q": "¿Qué animal es el rey de la selva en el dicho popular?", "a": ["El león", "El tigre", "El elefante", "El gorila"]}, {"c": "Naturaleza", "q": "¿Cómo se llama el proceso por el que una oruga se convierte en mariposa?", "a": ["Metamorfosis", "Muda", "Hibernación", "Migración"]}, {"c": "Naturaleza", "q": "¿Qué árbol da bellotas?", "a": ["La encina o el roble", "El pino", "El olivo", "El almendro"]}, {"c": "Naturaleza", "q": "¿Cuál es el felino más grande del mundo?", "a": ["El tigre", "El león", "El jaguar", "El leopardo"]}, {"c": "Naturaleza", "q": "¿Qué animal tiene el cuello más largo?", "a": ["La jirafa", "El camello", "La llama", "El avestruz"]}, {"c": "Naturaleza", "q": "¿Cuántos corazones tiene un pulpo?", "a": ["3", "1", "2", "4"]}, {"c": "Naturaleza", "q": "¿Qué insecto produce miel?", "a": ["La abeja", "La avispa", "La hormiga", "La mariposa"]}, {"c": "Naturaleza", "q": "¿Cómo se llama la cría de la oveja?", "a": ["Cordero", "Cabrito", "Ternero", "Potro"]}, {"c": "Naturaleza", "q": "¿Qué planta carnívora atrapa insectos con hojas que se cierran?", "a": ["Venus atrapamoscas", "Orquídea", "Helecho", "Cactus"]}, {"c": "Naturaleza", "q": "¿Cuál es el ave más grande del mundo?", "a": ["El avestruz", "El cóndor", "El albatros", "El águila real"]}, {"c": "Naturaleza", "q": "¿Qué animal hiberna en invierno en las montañas?", "a": ["El oso", "El lobo", "El zorro", "El ciervo"]}, {"c": "Naturaleza", "q": "¿De qué color es la sangre de un pulpo?", "a": ["Azul", "Roja", "Verde", "Transparente"]}, {"c": "Naturaleza", "q": "¿Qué pez es famoso por inflarse cuando se asusta?", "a": ["El pez globo", "El pez payaso", "El tiburón", "La raya"]}, {"c": "Naturaleza", "q": "¿Cómo se llama el macho de la abeja?", "a": ["Zángano", "Obrero", "Rey", "Soldado"]}, {"c": "Naturaleza", "q": "¿Qué árbol es símbolo de la paz y da aceitunas?", "a": ["El olivo", "La palmera", "El laurel", "El ciprés"]}, {"c": "Naturaleza", "q": "¿Cuántas alas tiene una mosca?", "a": ["2", "4", "6", "0"]}, {"c": "Naturaleza", "q": "¿Qué animal marsupial salta y lleva a su cría en una bolsa?", "a": ["El canguro", "El koala", "El wombat", "El ornitorrinco"]}, {"c": "Naturaleza", "q": "¿Cuál es el reptil más grande del mundo?", "a": ["El cocodrilo de agua salada", "La anaconda", "El dragón de Komodo", "La tortuga laúd"]}, {"c": "Naturaleza", "q": "¿Qué fenómeno es la aurora boreal?", "a": ["Luces en el cielo polar", "Un eclipse", "Una tormenta de arena", "Un arcoíris nocturno"]}, {"c": "Naturaleza", "q": "¿Cómo se llama el fruto del castaño?", "a": ["Castaña", "Bellota", "Nuez", "Avellana"]}, {"c": "Arte y literatura", "q": "¿Quién escribió Don Quijote de la Mancha?", "a": ["Miguel de Cervantes", "Lope de Vega", "Galdós", "Quevedo"]}, {"c": "Arte y literatura", "q": "¿Quién pintó el Guernica?", "a": ["Pablo Picasso", "Salvador Dalí", "Joan Miró", "Francisco de Goya"]}, {"c": "Arte y literatura", "q": "¿Quién pintó La noche estrellada?", "a": ["Vincent van Gogh", "Claude Monet", "Paul Cézanne", "Edvard Munch"]}, {"c": "Arte y literatura", "q": "¿Quién escribió Hamlet?", "a": ["William Shakespeare", "Charles Dickens", "Jane Austen", "Oscar Wilde"]}, {"c": "Arte y literatura", "q": "¿Quién pintó La Gioconda (Mona Lisa)?", "a": ["Leonardo da Vinci", "Miguel Ángel", "Rafael", "Botticelli"]}, {"c": "Arte y literatura", "q": "¿Quién escribió Cien años de soledad?", "a": ["Gabriel García Márquez", "Mario Vargas Llosa", "Jorge Luis Borges", "Julio Cortázar"]}, {"c": "Arte y literatura", "q": "¿Qué escultor hizo el David de mármol de Florencia?", "a": ["Miguel Ángel", "Donatello", "Bernini", "Rodin"]}, {"c": "Arte y literatura", "q": "¿Quién escribió el poema «Rimas y leyendas»?", "a": ["Gustavo Adolfo Bécquer", "Antonio Machado", "Juan Ramón Jiménez", "Federico García Lorca"]}, {"c": "Arte y literatura", "q": "¿Qué pintor español es famoso por relojes blandos?", "a": ["Salvador Dalí", "Pablo Picasso", "Joan Miró", "Antoni Tàpies"]}, {"c": "Arte y literatura", "q": "¿Quién escribió Harry Potter?", "a": ["J. K. Rowling", "J. R. R. Tolkien", "C. S. Lewis", "Roald Dahl"]}, {"c": "Arte y literatura", "q": "¿Quién escribió El Hobbit?", "a": ["J. R. R. Tolkien", "C. S. Lewis", "George R. R. Martin", "Terry Pratchett"]}, {"c": "Arte y literatura", "q": "¿Qué poeta escribió «Romancero gitano»?", "a": ["Federico García Lorca", "Rafael Alberti", "Miguel Hernández", "Pablo Neruda"]}, {"c": "Arte y literatura", "q": "¿Quién pintó Las Meninas?", "a": ["Diego Velázquez", "Francisco de Goya", "El Greco", "Murillo"]}, {"c": "Arte y literatura", "q": "¿Qué autor escribió «La casa de Bernarda Alba»?", "a": ["Federico García Lorca", "Valle-Inclán", "Buero Vallejo", "Lope de Vega"]}, {"c": "Arte y literatura", "q": "¿Quién escribió Alicia en el país de las maravillas?", "a": ["Lewis Carroll", "Charles Dickens", "Mark Twain", "H. G. Wells"]}, {"c": "Arte y literatura", "q": "¿Qué movimiento artístico fundó André Breton?", "a": ["Surrealismo", "Cubismo", "Impresionismo", "Dadaísmo"]}, {"c": "Arte y literatura", "q": "¿Quién pintó El grito?", "a": ["Edvard Munch", "Gustav Klimt", "Egon Schiele", "Wassily Kandinsky"]}, {"c": "Arte y literatura", "q": "¿Qué escritor español creó al personaje de Fortunata y Jacinta?", "a": ["Benito Pérez Galdós", "Clarín", "Pío Baroja", "Azorín"]}, {"c": "Arte y literatura", "q": "¿Quién escribió «Orgullo y prejuicio»?", "a": ["Jane Austen", "Charlotte Brontë", "Emily Brontë", "Virginia Woolf"]}, {"c": "Arte y literatura", "q": "¿Qué instrumento de cuerda aparece mucho en la pintura flamenca y se toca con arco entre las piernas?", "a": ["El violonchelo", "La guitarra", "El arpa", "El laúd"]}, {"c": "Arte y literatura", "q": "¿Quién esculpió El pensador?", "a": ["Auguste Rodin", "Miguel Ángel", "Bernini", "Henry Moore"]}, {"c": "Arte y literatura", "q": "¿Qué autor escribió «1984»?", "a": ["George Orwell", "Aldous Huxley", "Ray Bradbury", "Franz Kafka"]}, {"c": "Arte y literatura", "q": "¿Quién escribió «El principito»?", "a": ["Antoine de Saint-Exupéry", "Jules Verne", "Victor Hugo", "Alexandre Dumas"]}, {"c": "Arte y literatura", "q": "¿Qué pintor cortó parte de su oreja?", "a": ["Vincent van Gogh", "Paul Gauguin", "Henri Matisse", "Pablo Picasso"]}, {"c": "Arte y literatura", "q": "¿Quién escribió la saga Canción de hielo y fuego?", "a": ["George R. R. Martin", "J. R. R. Tolkien", "Brandon Sanderson", "Patrick Rothfuss"]}, {"c": "Arte y literatura", "q": "¿Qué museo de Madrid alberga el Guernica?", "a": ["Museo Reina Sofía", "Museo del Prado", "Museo Thyssen", "Museo Sorolla"]}, {"c": "Tecnología", "q": "¿Quién es considerado el inventor de la World Wide Web?", "a": ["Tim Berners-Lee", "Bill Gates", "Steve Jobs", "Mark Zuckerberg"]}, {"c": "Tecnología", "q": "¿Qué significa CPU en un ordenador?", "a": ["Unidad central de procesamiento", "Memoria principal", "Tarjeta gráfica", "Disco duro"]}, {"c": "Tecnología", "q": "¿Cuántos bits tiene un byte?", "a": ["8", "4", "16", "32"]}, {"c": "Tecnología", "q": "¿Qué empresa creó Windows?", "a": ["Microsoft", "Apple", "Google", "IBM"]}, {"c": "Tecnología", "q": "¿Qué empresa fabrica el iPhone?", "a": ["Apple", "Samsung", "Xiaomi", "Google"]}, {"c": "Tecnología", "q": "¿Qué significa RAM?", "a": ["Memoria de acceso aleatorio", "Disco de estado sólido", "Red de área local", "Unidad gráfica"]}, {"c": "Tecnología", "q": "En binario, ¿qué dígitos se usan?", "a": ["0 y 1", "1 y 2", "0 a 9", "A y B"]}, {"c": "Tecnología", "q": "¿Qué lenguaje se usa para dar estilo a las páginas web?", "a": ["CSS", "HTML", "SQL", "Python"]}, {"c": "Tecnología", "q": "¿Qué lenguaje marca la estructura de una página web?", "a": ["HTML", "CSS", "Java", "C++"]}, {"c": "Tecnología", "q": "¿Cómo se llama el cerebro gráfico que dibuja los juegos?", "a": ["GPU", "CPU", "RAM", "SSD"]}, {"c": "Tecnología", "q": "¿Qué significan las siglas USB?", "a": ["Bus serie universal", "Unidad de sistema básico", "Red sin cables", "Puerto de vídeo"]}, {"c": "Tecnología", "q": "¿Quién cofundó Apple junto a Steve Wozniak?", "a": ["Steve Jobs", "Bill Gates", "Elon Musk", "Jeff Bezos"]}, {"c": "Tecnología", "q": "¿Qué red social es famosa por vídeos cortos verticales y su algoritmo?", "a": ["TikTok", "LinkedIn", "Pinterest", "Reddit"]}, {"c": "Tecnología", "q": "¿Cuántos bytes hay en un kilobyte en el uso común de 1.000?", "a": ["1.000", "512", "2.048", "100"]}, {"c": "Tecnología", "q": "¿Qué tecla se usa para borrar el carácter a la izquierda del cursor?", "a": ["Retroceso", "Suprimir", "Tabulador", "Intro"]}, {"c": "Tecnología", "q": "¿Qué significa IA?", "a": ["Inteligencia artificial", "Internet avanzado", "Interfaz automática", "Información anónima"]}, {"c": "Tecnología", "q": "¿Qué dispositivo convierte la señal de internet de casa en wifi?", "a": ["El router", "El monitor", "La impresora", "El altavoz"]}, {"c": "Tecnología", "q": "¿En qué año se presentó el primer iPhone?", "a": ["2007", "2005", "2010", "2012"]}, {"c": "Tecnología", "q": "¿Qué buscador es el más usado del mundo?", "a": ["Google", "Bing", "Yahoo", "DuckDuckGo"]}, {"c": "Tecnología", "q": "¿Cómo se llama el código de barras cuadrado que se escanea con el móvil?", "a": ["Código QR", "Código EAN", "Chip NFC", "Tarjeta SIM"]}, {"c": "Tecnología", "q": "¿Qué almacenamiento no tiene partes móviles y es muy rápido?", "a": ["SSD", "HDD", "CD-ROM", "Disquete"]}, {"c": "Tecnología", "q": "¿Qué significa HTTP?", "a": ["Protocolo de transferencia de hipertexto", "Red mundial de ordenadores", "Lenguaje de programación", "Sistema operativo"]}, {"c": "Tecnología", "q": "¿Qué empresa creó Android originalmente antes de Google?", "a": ["Android Inc.", "Samsung", "Nokia", "Motorola"]}, {"c": "Tecnología", "q": "¿Cómo se llama la memoria que guarda los datos aunque apagues el PC?", "a": ["Almacenamiento (disco/SSD)", "RAM", "Caché", "Registro"]}, {"c": "Tecnología", "q": "¿Qué periférico se usa para apuntar y hacer clic?", "a": ["El ratón", "El teclado", "El escáner", "La webcam"]}, {"c": "Tecnología", "q": "¿Qué tecla abre el menú de inicio en Windows?", "a": ["La tecla Windows", "Alt", "Ctrl", "F1"]}, {"c": "Geografía", "q": "¿Cuál es la capital de España?", "a": ["Madrid", "Ámsterdam", "Ankara", "Pekín"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Francia?", "a": ["París", "Bruselas", "Moscú", "Nueva Delhi"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Italia?", "a": ["Roma", "Berna", "Estocolmo", "Canberra"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Portugal?", "a": ["Lisboa", "Viena", "Oslo", "Ottawa"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Alemania?", "a": ["Berlín", "Varsovia", "Copenhague", "Ciudad de México"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Reino Unido?", "a": ["Londres", "Atenas", "Helsinki", "Brasilia"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Irlanda?", "a": ["Dublín", "Ankara", "Reikiavik", "Buenos Aires"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Países Bajos?", "a": ["Ámsterdam", "Moscú", "Tokio", "Santiago"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Bélgica?", "a": ["Bruselas", "Estocolmo", "Pekín", "Lima"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Suiza?", "a": ["Berna", "Oslo", "Nueva Delhi", "Bogotá"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Austria?", "a": ["Viena", "Copenhague", "Canberra", "El Cairo"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Polonia?", "a": ["Varsovia", "Helsinki", "Ottawa", "Rabat"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Grecia?", "a": ["Atenas", "Reikiavik", "Ciudad de México", "Pretoria"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Turquía?", "a": ["Ankara", "Tokio", "Brasilia", "Seúl"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Rusia?", "a": ["Moscú", "Pekín", "Buenos Aires", "Bangkok"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Suecia?", "a": ["Estocolmo", "Nueva Delhi", "Santiago", "Madrid"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Noruega?", "a": ["Oslo", "Canberra", "Lima", "París"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Dinamarca?", "a": ["Copenhague", "Ottawa", "Bogotá", "Roma"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Finlandia?", "a": ["Helsinki", "Ciudad de México", "El Cairo", "Lisboa"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Islandia?", "a": ["Reikiavik", "Brasilia", "Rabat", "Berlín"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Japón?", "a": ["Tokio", "Buenos Aires", "Pretoria", "Londres"]}, {"c": "Geografía", "q": "¿Cuál es la capital de China?", "a": ["Pekín", "Santiago", "Seúl", "Dublín"]}, {"c": "Geografía", "q": "¿Cuál es la capital de India?", "a": ["Nueva Delhi", "Lima", "Bangkok", "Ámsterdam"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Australia?", "a": ["Canberra", "Bogotá", "Madrid", "Bruselas"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Canadá?", "a": ["Ottawa", "El Cairo", "París", "Berna"]}, {"c": "Geografía", "q": "¿Cuál es la capital de México?", "a": ["Ciudad de México", "Rabat", "Roma", "Viena"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Brasil?", "a": ["Brasilia", "Pretoria", "Lisboa", "Varsovia"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Argentina?", "a": ["Buenos Aires", "Seúl", "Berlín", "Atenas"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Chile?", "a": ["Santiago", "Bangkok", "Londres", "Ankara"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Perú?", "a": ["Lima", "Madrid", "Dublín", "Moscú"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Colombia?", "a": ["Bogotá", "París", "Ámsterdam", "Estocolmo"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Egipto?", "a": ["El Cairo", "Roma", "Bruselas", "Oslo"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Marruecos?", "a": ["Rabat", "Lisboa", "Berna", "Copenhague"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Sudáfrica?", "a": ["Pretoria", "Berlín", "Viena", "Helsinki"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Corea del Sur?", "a": ["Seúl", "Londres", "Varsovia", "Reikiavik"]}, {"c": "Geografía", "q": "¿Cuál es la capital de Tailandia?", "a": ["Bangkok", "Dublín", "Atenas", "Tokio"]}, {"c": "Ciencia", "q": "¿Cuánto es 7 × 6?", "a": ["42", "48", "36", "54"]}, {"c": "Ciencia", "q": "¿Cuánto es 8 × 6?", "a": ["48", "54", "42", "60"]}, {"c": "Ciencia", "q": "¿Cuánto es 9 × 6?", "a": ["54", "60", "48", "66"]}, {"c": "Ciencia", "q": "¿Cuánto es 11 × 6?", "a": ["66", "72", "60", "78"]}, {"c": "Ciencia", "q": "¿Cuánto es 12 × 6?", "a": ["72", "78", "66", "84"]}, {"c": "Ciencia", "q": "¿Cuánto es 13 × 6?", "a": ["78", "84", "72", "90"]}, {"c": "Ciencia", "q": "¿Cuánto es 14 × 6?", "a": ["84", "90", "78", "96"]}, {"c": "Ciencia", "q": "¿Cuánto es 16 × 6?", "a": ["96", "102", "90", "108"]}, {"c": "Ciencia", "q": "¿Cuánto es 17 × 6?", "a": ["102", "108", "96", "114"]}, {"c": "Ciencia", "q": "¿Cuánto es 18 × 6?", "a": ["108", "114", "102", "120"]}, {"c": "Ciencia", "q": "¿Cuánto es 19 × 6?", "a": ["114", "120", "108", "126"]}, {"c": "Ciencia", "q": "¿Cuánto es 21 × 6?", "a": ["126", "132", "120", "138"]}];
+const CAT_ICONS={"Videojuegos":"🎮","Ciencia":"🔬","Geografía":"🌍","Historia":"🏛️","Deporte":"⚽","Cine y series":"🎬","Música":"🎵","Naturaleza":"🌿","Arte y literatura":"🎨","Tecnología":"💻"};
+const MODIFIERS=[
+ {id:"giratoria",name:"🔄 ¡GIRATORIA!",desc:"Las respuestas rotan de cinta cada pocos segundos. ¡No pierdas de vista la tuya!"},
+ {id:"contrarreloj",name:"⏱️ ¡CONTRARRELOJ!",desc:"Solo tienes 20 segundos para repartirlo todo."},
+ {id:"doble",name:"✖2 ¡DOBLE BOTÍN!",desc:"Los lingotes que salves en esta pregunta se duplican."},
+ {id:"apagon",name:"💡 ¡APAGÓN!",desc:"Las luces del plató fallan y las respuestas parpadean."},
+ {id:"espejo",name:"🪞 ¡CONTROLES ESPEJO!",desc:"Izquierda y derecha están invertidos en esta pregunta."},
+ {id:"hambrientas",name:"🐟 ¡PIRAÑAS HAMBRIENTAS!",desc:"Si pierdes aunque sea un lingote, las pirañas se comen 2 más."}];
+const SHOP=[
+ {id:"suit-azul",slot:"suit",name:"Traje azul clásico",price:0,color:"#2563eb",icon:"👔"},
+ {id:"suit-rojo",slot:"suit",name:"Traje rojo fuego",price:30,color:"#dc2626",icon:"🔴"},
+ {id:"suit-verde",slot:"suit",name:"Traje verde suerte",price:30,color:"#16a34a",icon:"🟢"},
+ {id:"suit-morado",slot:"suit",name:"Traje morado estrella",price:50,color:"#9333ea",icon:"🟣"},
+ {id:"suit-negro",slot:"suit",name:"Esmoquin negro",price:80,color:"#1f2937",icon:"🤵"},
+ {id:"suit-dorado",slot:"suit",name:"Traje de oro macizo",price:140,color:"#f5a623",icon:"🏆"},
+ {id:"hat-ninguno",slot:"hat",name:"Sin sombrero",price:0,icon:"💇"},
+ {id:"hat-gorra",slot:"hat",name:"Gorra del plató",price:20,icon:"🧢"},
+ {id:"hat-gafas",slot:"hat",name:"Gafas de sol",price:40,icon:"🕶️"},
+ {id:"hat-copa",slot:"hat",name:"Sombrero de copa",price:60,icon:"🎩"},
+ {id:"hat-vikingo",slot:"hat",name:"Casco vikingo",price:70,icon:"🪖"},
+ {id:"hat-corona",slot:"hat",name:"Corona del campeón",price:150,icon:"👑"}];
+const PLAYER_COLORS=["#39e07a","#39c2ff","#ff7ad9","#ffd94d"];
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+/* persistencia */
+let save={bank:30,owned:["suit-azul","hat-ninguno"],equip:{suit:"suit-azul",hat:"hat-ninguno"},muted:false,padMaps:{}};
+try{const raw=localStorage.getItem("triviaShowWebV1");if(raw)save=Object.assign(save,JSON.parse(raw));}catch(e){}
+if(!save.padMaps)save.padMaps={};
+function persist(){try{localStorage.setItem("triviaShowWebV1",JSON.stringify(save));}catch(e){}}
+let S={screen:"menu",players:1,paused:false,qNum:1,gold:40,unalloc:40,bets:[0,0,0,0],answers:[],category:"",question:"",
+ timer:45,timerMax:45,modifier:null,used:new Set(),cursors:[0,1,2,3],phase:"menu",bannerT:0,spinT:0,elapsed:0,
+ correctIdx:-1,saved:0,lost:0,lastTickSec:-1,endAdded:false,survived:0,catChoices:[]};
+/* ---------- audio sintetizado ---------- */
+let AC=null;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(f,d,type,g,slide,delay){if(save.muted)return;const ac=audio();if(!ac)return;const t=ac.currentTime+(delay||0);
+ const o=ac.createOscillator(),gn=ac.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);
+ if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t+d);
+ gn.gain.setValueAtTime(g||.15,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+d+.02);}
+function noiseBurst(d,g,freq,delay){if(save.muted)return;const ac=audio();if(!ac)return;const t=ac.currentTime+(delay||0);
+ const len=Math.floor(ac.sampleRate*d),buf=ac.createBuffer(1,len,ac.sampleRate),ch=buf.getChannelData(0);
+ for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
+ const src=ac.createBufferSource();src.buffer=buf;const f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||1200;
+ const gn=ac.createGain();gn.gain.value=g||.2;src.connect(f).connect(gn).connect(ac.destination);src.start(t);}
+const sfx={
+ move:()=>tone(520,.06,"square",.05), put:()=>{tone(880,.09,"triangle",.14,1320);noiseBurst(.05,.06,3200);},
+ take:()=>tone(660,.09,"triangle",.12,440), select:()=>{tone(659,.12,"triangle",.16);tone(988,.18,"triangle",.16,null,.09);},
+ error:()=>tone(180,.25,"sawtooth",.12,110), tick:()=>tone(1200,.05,"square",.07),
+ drum:()=>{for(let i=0;i<14;i++)noiseBurst(.05,.10,300,i*.07);},
+ correct:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.28,"triangle",.18,null,i*.11));for(let i=0;i<10;i++)noiseBurst(.07,.10,1800,Math.random()*.7);},
+ splash:()=>{noiseBurst(.7,.28,700);noiseBurst(.5,.2,400,.08);tone(300,.5,"sine",.10,70);},
+ fanfare:()=>{[392,523,659,784,1047].forEach((f,i)=>tone(f,.4,"square",.10,null,i*.14));},
+ spin:()=>tone(400,.3,"sine",.12,900)};
+/* ---------- avatar SVG propio ---------- */
+function avatarSVG(equip,presenter){
+ const suit=presenter?"#7c1d3f":(SHOP.find(i=>i.id===equip.suit)||SHOP[0]).color;
+ const hat=presenter?"ninguno":equip.hat.replace("hat-","");
+ let hatSVG="";
+ if(hat==="gorra")hatSVG='<path d="M70 52 a30 24 0 0 1 60 0 z" fill="#ff3e7a"/><rect x="118" y="48" width="34" height="9" rx="4" fill="#c2185b"/>';
+ if(hat==="copa")hatSVG='<rect x="72" y="2" width="56" height="52" rx="5" fill="#111827"/><rect x="56" y="50" width="88" height="10" rx="5" fill="#111827"/><rect x="72" y="40" width="56" height="12" fill="#ffd94d"/>';
+ if(hat==="corona")hatSVG='<path d="M66 56 L62 22 L86 40 L100 14 L114 40 L138 22 L134 56 Z" fill="#ffd94d" stroke="#b26a00" stroke-width="3"/><circle cx="100" cy="44" r="6" fill="#ff3e7a"/>';
+ if(hat==="vikingo")hatSVG='<path d="M64 58 a36 30 0 0 1 72 0 z" fill="#9ca3af"/><path d="M64 44 q-26 -4 -30 -26 q20 2 32 14z" fill="#f3f4f6"/><path d="M136 44 q26 -4 30 -26 q-20 2 -32 14z" fill="#f3f4f6"/>';
+ const glasses=hat==="gafas"?'<rect x="66" y="70" width="28" height="16" rx="5" fill="#111"/><rect x="106" y="70" width="28" height="16" rx="5" fill="#111"/><rect x="92" y="75" width="16" height="5" fill="#111"/>'
+   :'<circle cx="84" cy="78" r="5" fill="#1f2937"/><circle cx="116" cy="78" r="5" fill="#1f2937"/>';
+ const bow=presenter?'<path d="M100 132 L78 120 v24 z M100 132 L122 120 v24 z" fill="#ffd94d"/><circle cx="100" cy="132" r="7" fill="#b26a00"/>':'<path d="M100 126 l-9 44 h18 z" fill="#ffd94d"/>';
+ return `<svg viewBox="0 0 200 300" role="img" aria-label="concursante">
+ <rect x="72" y="212" width="22" height="74" rx="9" fill="#1f2937"/><rect x="106" y="212" width="22" height="74" rx="9" fill="#1f2937"/>
+ <ellipse cx="80" cy="290" rx="18" ry="8" fill="#111"/><ellipse cx="120" cy="290" rx="18" ry="8" fill="#111"/>
+ <path d="M52 132 q-26 40 -14 84 l20 4 q-4 -44 12 -72z" fill="${suit}"/><path d="M148 132 q26 40 14 84 l-20 4 q4 -44 -12 -72z" fill="${suit}"/>
+ <circle cx="44" cy="224" r="11" fill="#f2c29b"/><circle cx="156" cy="224" r="11" fill="#f2c29b"/>
+ <path d="M58 122 q42 -18 84 0 l8 98 q-50 14 -100 0z" fill="${suit}"/>
+ <path d="M82 116 h36 l-18 40z" fill="#fff"/>${bow}
+ <circle cx="100" cy="78" r="42" fill="#f2c29b"/>
+ <path d="M58 74 a42 42 0 0 1 84 0 l0 -14 a42 34 0 0 0 -84 0z" fill="#3b2314"/>
+ ${glasses}<path d="M84 98 q16 14 32 0" stroke="#9a3412" stroke-width="5" fill="none" stroke-linecap="round"/>
+ ${hatSVG}</svg>`;
+}
+function piranhaSVG(color){return `<svg viewBox="0 0 100 60" width="74"><path d="M8 30 Q38 2 72 14 L94 4 L86 30 L94 56 L72 46 Q38 58 8 30Z" fill="${color}"/><circle cx="30" cy="24" r="6" fill="#fff"/><circle cx="28" cy="24" r="3" fill="#111"/><path d="M6 34 l8 8 l6 -8 l7 8 l6 -8" stroke="#fff" stroke-width="4" fill="none"/></svg>`;}
+/* ---------- construcción UI ---------- */
+$("bulbs").innerHTML="<i></i>".repeat(28);
+$("audienceEnd").innerHTML="<i></i>".repeat(18);$("audienceCat").innerHTML="<i></i>".repeat(18);
+$("presenterAvatar").innerHTML=avatarSVG(save.equip,true);
+(function buildPool(){const pool=$("pool");const cols=["#ff5252","#ff8a3e","#c084fc","#39c2ff","#ff5252"];
+ for(let i=0;i<5;i++){const d=document.createElement("div");d.className="piranha";d.innerHTML=piranhaSVG(cols[i]);
+  d.style.left=(30+i*130)+"px";d.style.top=(8+(i%3)*20)+"px";d.style.animationDelay=(i*.7)+"s";pool.appendChild(d);}})();
+(function buildBelts(){const wrap=$("belts");"ABCD".split("").forEach((L,i)=>{
+ const d=document.createElement("div");d.className="belt";d.id="belt"+i;
+ d.innerHTML=`<div class="cursors" id="cursors${i}"></div>
+  <div><span class="letter">${L}</span></div><div class="answer" id="ans${i}">—</div>
+  <div class="conveyor"><div class="beltGold" id="beltGold${i}"></div></div>
+  <div class="betCount" id="betCount${i}">0 🪙</div>
+  <div class="betBtns">
+   <button data-bet="${i},-5">−5</button><button data-bet="${i},-1">−1</button>
+   <button data-bet="${i},1">+1</button><button data-bet="${i},5">+5</button></div>`;
+ wrap.appendChild(d);});
+ wrap.querySelectorAll("[data-bet]").forEach(b=>b.addEventListener("click",()=>{audio();
+   const[i,d]=b.dataset.bet.split(",").map(Number);S.cursors[0]=i;allocate(0,d);renderBet();}));})();
+function ingotsHTML(n,sm){return `<span class="ingot${sm?" sm":""}"></span>`.repeat(clamp(n,0,sm?18:15));}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200);}
+function refreshChrome(){$("bankLabel").textContent="🏦 Banco: "+save.bank+" 🪙";
+ $("muteBtn").textContent=save.muted?"🔇 M":"🔊 M";
+ $("menuAvatar").innerHTML=avatarSVG(save.equip,false);
+ $("shopAvatar").innerHTML=avatarSVG(save.equip,false);
+ $("shopBank").textContent="🏦 Banco: "+save.bank+" 🪙";
+ $("menuPile").innerHTML=ingotsHTML(15,false);
+ $("pNum").textContent=S.players;
+ $("pMode").textContent=S.players===1?"Solo (teclado o mando)":"Coop local: P1 teclado + mandos";}
+function showScreen(name){S.screen=name;document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ $("screen-"+name).classList.add("active");refreshChrome();focusFirst();}
+function focusables(){if($("pauseOverlay").classList.contains("show"))return[...$("pauseOverlay").querySelectorAll("[data-focus]")];
+ const scr=document.querySelector(".screen.active");return scr?[...scr.querySelectorAll("[data-focus]")].filter(e=>e.offsetParent!==null&&!e.disabled):[];}
+function setFocus(el){document.querySelectorAll(".focused").forEach(e=>e.classList.remove("focused"));if(el)el.classList.add("focused");}
+function focusFirst(){const f=focusables();const pref=f.find(e=>e.id==="playBtn"||e.id==="confirmBtn"||e.id==="nextBtn"||e.id==="againBtn")||f[0];setFocus(pref);}
+function moveFocus(dir){const f=focusables();if(!f.length)return;const cur=document.querySelector(".focused");
+ if(!cur||!f.includes(cur)){setFocus(f[0]);return;}
+ const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bestScore=1e18;
+ for(const el of f){if(el===cur)continue;const q=el.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2;
+  const dx=x-cx,dy=y-cy;let ok=false,score=0;
+  if(dir==="left"&&dx<-8){ok=true;score=-dx+Math.abs(dy)*3;}
+  if(dir==="right"&&dx>8){ok=true;score=dx+Math.abs(dy)*3;}
+  if(dir==="up"&&dy<-8){ok=true;score=-dy+Math.abs(dx)*3;}
+  if(dir==="down"&&dy>8){ok=true;score=dy+Math.abs(dx)*3;}
+  if(ok&&score<bestScore){bestScore=score;best=el;}}
+ if(best){setFocus(best);sfx.move();}}
+function activateFocused(){const cur=document.querySelector(".focused");if(cur){audio();cur.click();}}
+/* ---------- flujo de partida ---------- */
+function startGame(){S.qNum=1;S.gold=40;S.used=new Set();S.survived=0;S.endAdded=false;S.cursors=[0,1,2,3];
+ sfx.fanfare();showCategory();}
+function showCategory(){S.phase="category";S.modifier=null;
+ const cats=Object.keys(CAT_ICONS);S.catChoices=shuffle(cats).slice(0,4);
+ $("catTitle").textContent="Pregunta "+S.qNum+" de 10 — elige categoría";
+ $("catNote").textContent="Tienes "+S.gold+" lingotes · Repártelos todos entre las 4 respuestas";
+ const special=[4,7,10].includes(S.qNum);
+ $("specialTagWrap").innerHTML=special?'<span class="specialTag">⭐ ¡RONDA ESPECIAL en esta pregunta! ⭐</span>':"";
+ $("catGrid").innerHTML=S.catChoices.map((c,i)=>
+  `<button class="catCard" data-focus data-cat="${c}"><span class="ico">${CAT_ICONS[c]}</span>${c}<small>Tecla ${i+1}</small></button>`).join("");
+ $("catGrid").querySelectorAll("[data-cat]").forEach(b=>b.addEventListener("click",()=>pickCategory(b.dataset.cat)));
+ showScreen("category");}
+function pickCategory(cat){audio();sfx.select();S.category=cat;
+ let pool=QUESTIONS.map((q,i)=>[q,i]).filter(([q,i])=>q.c===cat&&!S.used.has(i));
+ if(!pool.length)pool=QUESTIONS.map((q,i)=>[q,i]).filter(([q,i])=>!S.used.has(i));
+ const [q,idx]=pool[Math.floor(Math.random()*pool.length)];S.used.add(idx);S.question=q.q;
+ S.answers=shuffle(q.a.map((t,i)=>({text:t,correct:i===0})));
+ S.bets=[0,0,0,0];S.unalloc=S.gold;S.phase="bet";S.correctIdx=-1;S.lastTickSec=-1;S.spinT=0;
+ S.modifier=[4,7,10].includes(S.qNum)?MODIFIERS[Math.floor(Math.random()*MODIFIERS.length)]:null;
+ S.timerMax=S.timer=(S.modifier&&S.modifier.id==="contrarreloj")?20:45;
+ $("revealPanel").classList.remove("show");$("pool").classList.remove("frenzy");
+ showScreen("bet");renderBet();
+ if(S.modifier){S.bannerT=2.4;$("bannerTitle").textContent=S.modifier.name;$("bannerText").textContent=S.modifier.desc;
+  $("bannerOverlay").classList.add("show");sfx.drum();}}
+function renderBet(){
+ $("qPill").textContent="Pregunta "+S.qNum+"/10 · "+S.gold+" 🪙 en juego";
+ const mp=$("modPill");if(S.modifier){mp.style.display="";mp.textContent=S.modifier.name;}else mp.style.display="none";
+ $("qCat").textContent=CAT_ICONS[S.category]+" "+S.category;$("qText").textContent=S.question;
+ S.answers.forEach((a,i)=>{$("ans"+i).textContent=a.text;});
+ for(let i=0;i<4;i++){const belt=$("belt"+i);
+  belt.classList.toggle("cursorP1",S.phase==="bet"&&S.cursors[0]===i);
+  $("betCount"+i).textContent=S.bets[i]+" 🪙";
+  $("beltGold"+i).innerHTML=ingotsHTML(S.bets[i],true);
+  let tags="";for(let p=0;p<S.players;p++)if(S.cursors[p]===i)
+    tags+=`<span class="cursorTag" style="background:${PLAYER_COLORS[p]}">▼ P${p+1}</span>`;
+  $("cursors"+i).innerHTML=tags;}
+ $("unallocNum").textContent=S.unalloc;
+ $("unallocPile").innerHTML=ingotsHTML(S.unalloc,true);
+ const cb=$("confirmBtn");cb.disabled=S.phase!=="bet"||S.unalloc!==0;
+ cb.textContent=S.unalloc===0?"✔ CONFIRMAR":"Reparte "+S.unalloc+" más";
+ updateTimerUI();}
+function updateTimerUI(){const t=Math.max(0,Math.ceil(S.timer));
+ $("timerNum").textContent=t+"s";
+ const bar=$("timerBar");bar.style.width=clamp(S.timer/S.timerMax*100,0,100)+"%";
+ bar.classList.toggle("low",S.timer<=10);}
+function allocate(player,delta){if(S.phase!=="bet"||S.paused||S.bannerT>0)return;
+ const i=S.cursors[player];
+ if(delta>0){const move=Math.min(delta,S.unalloc);if(!move){sfx.error();return;}S.unalloc-=move;S.bets[i]+=move;sfx.put();}
+ else{const move=Math.min(-delta,S.bets[i]);if(!move){sfx.error();return;}S.bets[i]-=move;S.unalloc+=move;sfx.take();}
+ renderBet();}
+function moveCursor(player,dir){if(S.phase!=="bet")return;
+ let d=dir;if(S.modifier&&S.modifier.id==="espejo")d=-d;
+ S.cursors[player]=clamp(S.cursors[player]+d,0,3);sfx.move();renderBet();}
+function confirmBet(){if(S.phase!=="bet")return;
+ if(S.unalloc!==0){sfx.error();$("confirmBtn").classList.remove("shake");void $("confirmBtn").offsetWidth;
+  $("confirmBtn").classList.add("shake");toast("¡Aún quedan "+S.unalloc+" lingotes sin repartir!");return;}
+ reveal(false);}
+function reveal(timeout){if(S.phase!=="bet")return;S.phase="reveal";sfx.drum();
+ S.correctIdx=S.answers.findIndex(a=>a.correct);
+ const savedRaw=S.bets[S.correctIdx];
+ const lostBets=S.bets.reduce((s,b,i)=>s+(i===S.correctIdx?0:b),0);
+ const unallocLost=S.unalloc;S.unalloc=0;
+ let saved=savedRaw,extra="";
+ if(S.modifier&&S.modifier.id==="doble"&&saved>0){saved*=2;extra=" ¡Doble botín aplicado!";}
+ if(S.modifier&&S.modifier.id==="hambrientas"&&(lostBets+unallocLost)>0&&saved>0){
+   const bite=Math.min(2,saved);saved-=bite;extra+=" Las pirañas hambrientas se comen "+bite+" más.";}
+ S.saved=saved;S.lost=lostBets+unallocLost;S.gold=saved;if(saved>0)S.survived++;
+ for(let i=0;i<4;i++)$("belt"+i).classList.add(i===S.correctIdx?"correct":"wrong");
+ $("pool").classList.add("frenzy");splashes();
+ if(saved>0){sfx.correct();vibratePads(.25,.7,260);}
+ if(S.lost>0){setTimeout(()=>sfx.splash(),250);vibratePads(.95,.5,550);}
+ const letter="ABCD"[S.correctIdx];
+ $("revealText").innerHTML=(timeout?"⏰ ¡Se acabó el tiempo! ":"")+
+  "La correcta era la <b>"+letter+"</b>: «"+S.answers[S.correctIdx].text+"».<br>"+
+  "Salvas <b style='color:#39e07a'>"+saved+" 🪙</b> · Pierdes <b style='color:#ff7a7a'>"+S.lost+" 🪙</b> a las pirañas."+extra;
+ $("nextBtn").textContent=S.gold<=0?"Ver el final ▶":(S.qNum>=10?"¡Al banco! ▶":"Siguiente pregunta ▶");
+ $("revealPanel").classList.add("show");renderBet();setFocus($("nextBtn"));}
+function splashes(){const pool=$("pool");for(let i=0;i<26;i++){const s=document.createElement("div");s.className="splash";
+ s.style.left=(40+Math.random()*560)+"px";s.style.top=(30+Math.random()*30)+"px";
+ s.style.animationDelay=(Math.random()*.4)+"s";pool.appendChild(s);setTimeout(()=>s.remove(),1400);}}
+function nextStep(){audio();
+ for(let i=0;i<4;i++)$("belt"+i).classList.remove("correct","wrong");
+ if(S.gold<=0||S.qNum>=10){endGame();return;}
+ S.qNum++;showCategory();}
+function endGame(){S.phase="end";let added=0;
+ if(S.gold>0&&!S.endAdded){added=S.gold;save.bank+=added;S.endAdded=true;persist();}
+ $("endTitle").textContent=S.gold>0?"🏆 ¡Has sobrevivido al concurso!":"🐟 ¡Las pirañas se lo han comido todo!";
+ $("endNote").textContent=S.gold>0?
+   "Superaste las 10 preguntas salvando oro en "+S.survived+" de ellas.":
+   "Te quedaste sin lingotes en la pregunta "+S.qNum+". El público aplaude igualmente.";
+ $("endGold").textContent=S.gold+" 🪙";
+ $("endBank").textContent=added>0?("+"+added+" lingotes a tu banco. Banco total: "+save.bank+" 🪙 — ¡a la tienda!"):
+   ("Banco total: "+save.bank+" 🪙");
+ if(S.gold>0)sfx.fanfare();showScreen("end");}
+/* ---------- tienda ---------- */
+function renderShop(){$("shopItems").innerHTML=SHOP.map(it=>{
+ const owned=save.owned.includes(it.id),equipped=save.equip[it.slot]===it.id;
+ const label=equipped?"✔ Equipado":owned?"Equipar":("Comprar · "+it.price+" 🪙");
+ const dis=equipped||(!owned&&save.bank<it.price);
+ const sw=it.color?`<span style="width:54px;height:54px;border-radius:14px;background:${it.color};display:inline-block;border:3px solid #fff6"></span>`:it.icon;
+ return `<div class="item"><div class="swatch">${sw}</div><div class="name">${it.icon} ${it.name}</div>
+ <button data-focus data-item="${it.id}" ${dis?"disabled":""}>${label}</button></div>`;}).join("");
+ $("shopItems").querySelectorAll("[data-item]").forEach(b=>b.addEventListener("click",()=>buyEquip(b.dataset.item)));
+ refreshChrome();}
+function buyEquip(id){audio();const it=SHOP.find(i=>i.id===id);
+ if(!save.owned.includes(id)){if(save.bank<it.price){sfx.error();toast("No te llega el oro del banco.");return;}
+  save.bank-=it.price;save.owned.push(id);toast("¡Comprado: "+it.name+"!");}
+ save.equip[it.slot]=id;persist();sfx.select();renderShop();focusFirst();}
+/* ---------- actualización / tiempo ---------- */
+function update(dt){S.elapsed+=dt;
+ if(S.paused)return;
+ if(S.bannerT>0){S.bannerT-=dt;if(S.bannerT<=0)$("bannerOverlay").classList.remove("show");return;}
+ if(S.screen==="bet"&&S.phase==="bet"){
+  S.timer-=dt;
+  const sec=Math.ceil(S.timer);
+  if(sec!==S.lastTickSec){S.lastTickSec=sec;if(sec<=5&&sec>0)sfx.tick();}
+  if(S.modifier&&S.modifier.id==="giratoria"){S.spinT+=dt;
+   if(S.spinT>=4){S.spinT=0;S.answers.unshift(S.answers.pop());sfx.spin();renderBet();
+    toast("🔄 ¡Las respuestas han girado!");}}
+  if(S.modifier&&S.modifier.id==="apagon"){
+   const off=(S.elapsed%1.4)>0.95;
+   S.answers.forEach((a,i)=>{$("ans"+i).style.opacity=off?"0.08":"1";});}
+  updateTimerUI();
+  if(S.timer<=0){S.timer=0;reveal(true);}}}
+let lastT=performance.now();
+function loop(t){const dt=clamp((t-lastT)/1000,0,.1);lastT=t;update(dt);pollGamepads();requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+window.advanceTime=function(ms){const steps=Math.max(1,Math.round(ms/(1000/60)));
+ for(let i=0;i<steps;i++)update(1/60);if(S.screen==="bet")renderBet();};
+window.render_game_to_text=function(){return JSON.stringify({
+ screen:S.screen,phase:S.phase,players:S.players,paused:S.paused,question:S.qNum,of:10,
+ category:S.category,questionText:S.question,answers:S.answers.map(a=>a.text),
+ correctIndex:S.phase==="reveal"||S.phase==="end"?S.correctIdx:null,
+ bets:S.bets.slice(),unallocated:S.unalloc,goldInPlay:S.gold,timer:Math.round(S.timer*10)/10,
+ modifier:S.modifier?S.modifier.id:null,cursors:S.cursors.slice(0,S.players),
+ bank:save.bank,equip:save.equip,muted:save.muted,
+ focused:(document.querySelector(".focused")||{}).textContent||null,
+ coordinateNote:"cintas A-D de izquierda a derecha, índices 0-3"});};
+/* ---------- teclado ---------- */
+function togglePause(force){if(S.screen!=="bet"&&force===undefined)return;
+ S.paused=force!==undefined?force:!S.paused;
+ $("pauseOverlay").classList.toggle("show",S.paused);if(S.paused)focusFirst();else if(S.screen==="bet")setFocus($("confirmBtn"));}
+function toggleFullscreen(){if(document.fullscreenElement)document.exitFullscreen();
+ else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}
+document.addEventListener("keydown",e=>{audio();
+ const k=e.key,code=e.code;
+ if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(k))e.preventDefault();
+ if(code==="KeyM"){save.muted=!save.muted;persist();refreshChrome();toast(save.muted?"🔇 Silencio":"🔊 Sonido activado");return;}
+ if(code==="KeyF"){toggleFullscreen();return;}
+ if(k==="Escape"){if(padCapture){padCapture=null;renderConfig();focusFirst();return;}if(S.paused)togglePause(false);
+   else if(S.screen==="bet")togglePause(true);
+   else if(S.screen!=="menu")showScreen("menu");return;}
+ if(S.paused){navKey(k,code);return;}
+ if(S.screen==="bet"&&S.phase==="bet"){
+  if(k==="ArrowLeft"||code==="KeyA")moveCursor(0,-1);
+  else if(k==="ArrowRight"||code==="KeyD")moveCursor(0,1);
+  else if(k==="ArrowUp"||code==="KeyW")moveCursor(0,-1);
+  else if(k==="ArrowDown"||code==="KeyS")moveCursor(0,1);
+  else if(["1","2","3","4"].includes(k)){S.cursors[0]=+k-1;sfx.move();renderBet();}
+  else if(code==="KeyQ")allocate(0,e.shiftKey?-5:-1);
+  else if(code==="KeyE")allocate(0,e.shiftKey?5:1);
+  else if(k==="Enter")confirmBet();
+  return;}
+ if(S.screen==="bet"&&S.phase==="reveal"){if(k==="Enter")nextStep();return;}
+ if(S.screen==="category"&&["1","2","3","4"].includes(k)){pickCategory(S.catChoices[+k-1]);return;}
+ navKey(k,code);});
+function navKey(k,code){
+ if(k==="ArrowLeft"||code==="KeyA")moveFocus("left");
+ else if(k==="ArrowRight"||code==="KeyD")moveFocus("right");
+ else if(k==="ArrowUp"||code==="KeyW")moveFocus("up");
+ else if(k==="ArrowDown"||code==="KeyS")moveFocus("down");
+ else if(k==="Enter"||k===" ")activateFocused();}
+/* ---------- mando: cualquier familia ---------- */
+const PAD_ACTIONS=[
+ {id:"put",label:"Poner 1 lingote / elegir en menús",def:0},
+ {id:"take",label:"Quitar 1 lingote / atrás",def:1},
+ {id:"take5",label:"Quitar 5 lingotes",def:2},
+ {id:"put5",label:"Poner 5 lingotes",def:3},
+ {id:"left",label:"Cinta anterior (izquierda)",def:14},
+ {id:"right",label:"Cinta siguiente (derecha)",def:15},
+ {id:"confirm",label:"Confirmar reparto",def:9},
+ {id:"pause",label:"Pausa",def:9}];
+const FAMILY_LABELS={
+ xbox:{name:"Xbox",btns:["A","B","X","Y","LB","RB","LT","RT","View","Start","LS","RS","Cruceta ↑","Cruceta ↓","Cruceta ←","Cruceta →","Guía"]},
+ play:{name:"PlayStation",btns:["✕","○","□","△","L1","R1","L2","R2","Create/Share","Options","L3","R3","Cruceta ↑","Cruceta ↓","Cruceta ←","Cruceta →","PS"]},
+ switch:{name:"Nintendo Switch",btns:["B","A","Y","X","L","R","ZL","ZR","−","+","Stick L","Stick R","Cruceta ↑","Cruceta ↓","Cruceta ←","Cruceta →","Home"]},
+ bitdo:{name:"8BitDo",btns:["B/A (abajo)","A/B (derecha)","Y/X (izquierda)","X/Y (arriba)","L","R","ZL/LT","ZR/RT","Select","Start","Stick L","Stick R","Cruceta ↑","Cruceta ↓","Cruceta ←","Cruceta →","Home"]},
+ generic:{name:"Genérico",btns:[]}};
+function detectFamily(pad){const id=(pad.id||"").toLowerCase();
+ if(/8bitdo|8-bitdo/.test(id))return"bitdo";
+ if(/xbox|xinput|microsoft|045e/.test(id))return"xbox";
+ if(/dualsense|dualshock|playstation|sony|wireless controller|054c/.test(id))return"play";
+ if(/switch|joy-?con|pro controller|nintendo|057e/.test(id))return"switch";
+ return"generic";}
+function buttonName(pad,idx){const fam=FAMILY_LABELS[detectFamily(pad)];
+ return fam.btns[idx]||("Botón "+idx);}
+function getPadMap(pad){const saved=save.padMaps[pad.id]||{};const map={};
+ for(const a of PAD_ACTIONS)map[a.id]=(saved[a.id]!==undefined?saved[a.id]:a.def);
+ /* heurística no estándar: si el mando tiene pocos botones, confirmar/pausa
+    cae al último botón disponible si el índice por defecto no existe */
+ if(pad.mapping!=="standard"&&pad.buttons&&pad.buttons.length>0){
+  const n=pad.buttons.length;
+  for(const a of PAD_ACTIONS)if(saved[a.id]===undefined&&map[a.id]>=n){
+   if(a.id==="left"&&n>4)map[a.id]=4;       /* sin cruceta: gatillo superior izq. */
+   else if(a.id==="right"&&n>5)map[a.id]=5; /* sin cruceta: gatillo superior der. */
+   else map[a.id]=n-1;}}
+ return map;}
+function assignPadButton(padId,action,btnIdx){
+ if(!save.padMaps[padId])save.padMaps[padId]={};
+ save.padMaps[padId][action]=btnIdx;persist();}
+let padCapture=null; /* acción esperando botón */
+const padPrev={},padAxisAt={},padHeld={};
+function connectedPads(){return[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean);}
+function vibratePads(strong,weak,dur){for(const pad of connectedPads()){
+ try{if(pad.vibrationActuator&&pad.vibrationActuator.playEffect)
+  pad.vibrationActuator.playEffect("dual-rumble",{duration:dur,strongMagnitude:strong,weakMagnitude:weak}).catch(()=>{});}catch(e){}}}
+function padSummary(pad){const m=getPadMap(pad),fam=FAMILY_LABELS[detectFamily(pad)].name;
+ return "🎮 <b>"+fam+"</b> ("+(pad.mapping==="standard"?"mapeo estándar":"mapeo no estándar")+
+  "): poner <b>"+buttonName(pad,m.put)+"</b> · quitar <b>"+buttonName(pad,m.take)+
+  "</b> · +5 <b>"+buttonName(pad,m.put5)+"</b> · −5 <b>"+buttonName(pad,m.take5)+
+  "</b> · confirmar/pausa <b>"+buttonName(pad,m.confirm)+"</b>";}
+function refreshPadInfo(){const pads=connectedPads();
+ $("padStatus").innerHTML=pads.length?pads.map(padSummary).join("<br>"):
+  "🎮 Sin mando detectado. Vale cualquiera: Xbox, Play, Switch, 8BitDo o genérico. Conéctalo y pulsa un botón.";
+ $("helpPads").innerHTML=pads.length?("<b style='color:#ffd94d'>Mandos conectados ahora:</b><br>"+pads.map(padSummary).join("<br>")):
+  "Ningún mando conectado ahora mismo. Al conectar uno verás aquí sus botones con los nombres de su familia.";
+ const cp=$("cfgPads");if(cp)cp.innerHTML=pads.length?pads.map(padSummary).join("<br>"):
+  "Sin mando conectado: conecta uno (Xbox, Play, Switch, 8BitDo, genérico…) y pulsa cualquier botón.";}
+window.addEventListener("gamepadconnected",e=>{
+ const fam=FAMILY_LABELS[detectFamily(e.gamepad)].name;
+ toast("🎮 Mando "+fam+" conectado: "+e.gamepad.id.slice(0,40));
+ refreshPadInfo();renderConfig();sfx.select();});
+window.addEventListener("gamepaddisconnected",()=>{toast("🎮 Mando desconectado");refreshPadInfo();renderConfig();});
+function renderConfig(){const rows=$("cfgRows");if(!rows)return;
+ const pads=connectedPads();const pad=pads[0];
+ rows.innerHTML=PAD_ACTIONS.map(a=>{
+  const idx=pad?getPadMap(pad)[a.id]:a.def;
+  const name=pad?buttonName(pad,idx):("Botón "+idx);
+  const cap=padCapture===a.id;
+  return `<button class="cfgRow${cap?" capturing":""}" data-focus data-action="${a.id}">
+   <span class="act">${a.label}</span>
+   <span class="bind">${cap?"👉 Pulsa un botón…":name}</span></button>`;}).join("");
+ rows.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>{
+  audio();padCapture=b.dataset.action;
+  $("cfgNote").textContent="Pulsa ahora el botón de tu mando para: "+b.dataset.action+" (Esc para cancelar)";
+  renderConfig();focusFirst();}));
+ refreshPadInfo();}
+function padPlayer(padIndex){if(S.players===1)return 0;const p=padIndex+1;return p<S.players?p:-1;}
+function pollGamepads(){const pads=connectedPads();const now=performance.now();
+ pads.forEach((pad,pi)=>{const prev=padPrev[pad.index]||[];
+  const pressed=i=>!!(pad.buttons[i]&&pad.buttons[i].pressed);
+  const edge=i=>pressed(i)&&!prev[i];
+  /* captura para remapeo */
+  if(padCapture){for(let i=0;i<pad.buttons.length;i++)if(edge(i)){
+    assignPadButton(pad.id,padCapture,i);
+    toast("✔ Asignado: "+buttonName(pad,i)+" ("+FAMILY_LABELS[detectFamily(pad)].name+")");
+    padCapture=null;$("cfgNote").textContent="Guardado para este mando. Elige otra acción o vuelve al menú.";
+    sfx.select();renderConfig();focusFirst();break;}
+   padPrev[pad.index]=pad.buttons.map(b=>b.pressed);return;}
+  const map=getPadMap(pad);
+  /* repetición al mantener: devuelve true en el flanco y luego cada X ms */
+  const held={};for(const a of PAD_ACTIONS){const idx=map[a.id];
+   if(pressed(idx)){const h=padHeld[pad.index+":"+a.id]||{since:now,last:0};
+    if(edge(idx)){held[a.id]=true;h.since=now;h.last=now;}
+    else if(now-h.since>380&&now-h.last>115){held[a.id]=true;h.last=now;}
+    padHeld[pad.index+":"+a.id]=h;}
+   else delete padHeld[pad.index+":"+a.id];}
+  let dir=null;
+  if(held.left)dir="left";if(held.right)dir="right";
+  if(edge(12))dir="up";if(edge(13))dir="down";
+  const dz=v=>Math.abs(v)<0.25?0:v; /* zona muerta */
+  const ax=dz(pad.axes[0]||0),ay=dz(pad.axes[1]||0);
+  if(!dir&&now-(padAxisAt[pad.index]||0)>220){
+   if(ax<-0.55)dir="left";else if(ax>0.55)dir="right";
+   else if(ay<-0.55)dir="up";else if(ay>0.55)dir="down";
+   if(dir)padAxisAt[pad.index]=now;}
+  const player=padPlayer(pi);
+  if(S.paused){if(dir)moveFocus(dir);if(edge(map.put))activateFocused();
+   if(edge(map.pause)||edge(map.take))togglePause(false);}
+  else if(S.screen==="bet"&&S.phase==="bet"&&player>=0){
+   if(dir==="left"||dir==="up")moveCursor(player,-1);
+   if(dir==="right"||dir==="down")moveCursor(player,1);
+   if(edge(4))moveCursor(player,-1);if(edge(5))moveCursor(player,1);
+   if(held.put)allocate(player,1);if(held.take)allocate(player,-1);
+   if(held.take5)allocate(player,-5);if(held.put5)allocate(player,5);
+   if(edge(map.confirm)&&S.unalloc===0)confirmBet();
+   else if(edge(map.pause))togglePause(true);
+   else if(edge(map.confirm))confirmBet();}
+  else if(S.screen==="bet"&&S.phase==="reveal"){if(edge(map.put)||edge(map.confirm))nextStep();}
+  else{if(dir)moveFocus(dir);if(edge(map.put))activateFocused();
+   if(edge(map.take)&&S.screen!=="menu"&&S.screen!=="config")showScreen("menu");
+   else if(edge(map.take)&&S.screen==="config")showScreen("menu");}
+
+  padPrev[pad.index]=pad.buttons.map(b=>b.pressed);});}
+window.__triviaTest={get S(){return S;},get save(){return save;},detectFamily,buttonName,getPadMap,assignPadButton,PAD_ACTIONS};
+/* ---------- botones ---------- */
+$("playBtn").addEventListener("click",()=>{audio();startGame();});
+$("shopBtn").addEventListener("click",()=>{audio();renderShop();showScreen("shop");});
+$("helpBtn").addEventListener("click",()=>{audio();refreshPadInfo();showScreen("help");});
+$("cfgBtn").addEventListener("click",()=>{audio();padCapture=null;renderConfig();showScreen("config");});
+$("cfgBack").addEventListener("click",()=>{padCapture=null;showScreen("menu");});
+$("cfgReset").addEventListener("click",()=>{save.padMaps={};persist();toast("Mandos restablecidos al mapeo por defecto");renderConfig();focusFirst();});
+$("shopBack").addEventListener("click",()=>showScreen("menu"));
+$("helpBack").addEventListener("click",()=>showScreen("menu"));
+$("pMinus").addEventListener("click",()=>{S.players=clamp(S.players-1,1,4);sfx.move();refreshChrome();});
+$("pPlus").addEventListener("click",()=>{S.players=clamp(S.players+1,1,4);sfx.move();refreshChrome();});
+$("confirmBtn").addEventListener("click",()=>{audio();confirmBet();});
+$("nextBtn").addEventListener("click",nextStep);
+$("againBtn").addEventListener("click",()=>{audio();startGame();});
+$("endShopBtn").addEventListener("click",()=>{renderShop();showScreen("shop");});
+$("endMenuBtn").addEventListener("click",()=>showScreen("menu"));
+$("resumeBtn").addEventListener("click",()=>togglePause(false));
+$("quitBtn").addEventListener("click",()=>{togglePause(false);S.phase="menu";showScreen("menu");});
+$("muteBtn").addEventListener("click",()=>{save.muted=!save.muted;persist();refreshChrome();});
+$("fsBtn").addEventListener("click",toggleFullscreen);
+/* ---------- escala responsive ---------- */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$("stage").style.transform="scale("+s+")";}
+addEventListener("resize",fit);fit();refreshChrome();refreshPadInfo();focusFirst();
+</script>
+</body>
+</html>
